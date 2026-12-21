@@ -23,6 +23,7 @@ partial credit and shows exactly what was right, wrong and missed.
 
 - Paste a text, drag across its flaws, save. Quick setups fill in sensible settings for common tasks.
 - Or write the flaws inline: `[[text::Tag::Weight::Feedback]]`. A weight of 0 makes a decoy.
+- Or import the flaws from a CSV or JSON file, and export them to reuse or edit in a spreadsheet.
 - Five interactions: highlight and tag, highlight only, toggle pre-defined parts, brush, and find, tag and fix.
 - Your own tags with colours and line patterns, and tag presets to reuse in a course.
 - Alternative groups, when either of two places is a right answer.
@@ -45,6 +46,31 @@ partial credit and shows exactly what was right, wrong and missed.
 
 Wrong highlights can cost a fixed deduction, a rising one with the first free, or nothing. A minimum overlap stops
 students from simply highlighting everything. All grading happens on the server.
+
+## Import and export of flaws
+
+The marking panel of the editing form reads and writes files with one flaw per row. Choose a file to see a preview: each
+row is ready, ambiguous, not found, already marked or not valid. Nothing changes until you confirm, and flaws that are
+already marked stay as they are.
+
+| Column | Meaning |
+| --- | --- |
+| `text` | The marked text, exactly as in the source. The only column you need |
+| `line` | Line on which the text starts |
+| `occurrence` | Which one, if the text occurs more than once: on that line, or in the whole text without a line |
+| `tag` | Tag name. New tags are created. Empty accepts any tag |
+| `type` | `flaw` or `decoy` |
+| `weight` | Weight, 1 if empty. Without a type, 0 makes a decoy |
+| `group` | Number shared by flaws that are alternatives |
+| `correction` | Expected correction |
+| `regex` | `1` if the correction is a regular expression |
+| `feedback` | Feedback for students |
+
+CSV files need a first row with these names and may use commas, semicolons or tabs. JSON files hold a list of objects
+with the same names. Files must be saved as UTF-8, with up to 500 rows and 512 KB. In exported CSV files, a cell that a
+spreadsheet could run as a formula starts with an apostrophe, which the import removes again.
+
+![Preview of an import](docs/screenshots/import.png)
 
 ## Report: missed flaws
 
@@ -90,8 +116,8 @@ Under **Site administration > Plugins > Question types > Annotate**:
 
 Anyone who may see the reports of a quiz (`mod/quiz:viewreports`) can open the missed flaws report for it.
 
-The editing form uses three web services: `qtype_annotate_parse_markup`, `qtype_annotate_save_tagset` and
-`qtype_annotate_delete_tagset`.
+The editing form uses five web services: `qtype_annotate_parse_markup`, `qtype_annotate_check_import`,
+`qtype_annotate_export_flaws`, `qtype_annotate_save_tagset` and `qtype_annotate_delete_tagset`.
 
 ## Privacy
 
@@ -116,7 +142,7 @@ colour, and review states carry a symbol and a word. Light and dark themes are s
 ## Roadmap
 
 - Moodle app support
-- Importing flaws from a file
+- Wrong highlights in the report, with a CSV download
 
 ## Support
 

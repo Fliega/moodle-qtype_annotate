@@ -79,6 +79,27 @@ class behat_qtype_annotate extends behat_base {
     }
 
     /**
+     * Chooses a file from the fixtures in the import field.
+     *
+     * The file is created inside the browser, which may run on a machine without the fixtures.
+     *
+     * @When /^I choose the annotate file "(?P<name>[^"]*)"$/
+     * @param string $name File name.
+     */
+    public function i_choose_the_file(string $name): void {
+        $content = json_encode(base64_encode(file_get_contents(dirname(__DIR__) . '/fixtures/' . $name)));
+        $name = json_encode($name);
+        $this->execute_script("(() => {
+            const field = document.querySelector('[data-region=\"file\"]');
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([Uint8Array.from(atob($content), c => c.charCodeAt(0))], $name));
+            field.files = transfer.files;
+            field.dispatchEvent(new Event('change', {bubbles: true}));
+        })()");
+        $this->wait_for_pending_js();
+    }
+
+    /**
      * Checks how many words are highlighted.
      *
      * @Then /^"(?P<count>\d+)" words should be highlighted in the annotate text$/

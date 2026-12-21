@@ -1,5 +1,9 @@
 # Upgrading
 
+## 0.3.0
+
+No manual steps. The database tables do not change.
+
 ## 0.2.0
 
 No manual steps. The database tables do not change. Teachers who may see quiz reports find the new report under

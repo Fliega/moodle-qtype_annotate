@@ -30,11 +30,15 @@ import Surface from 'qtype_annotate/surface';
 import {button, el, resizers, select, shorten} from 'qtype_annotate/dom';
 
 /** Language strings used by the script. */
-const STRINGS = ['alternatives', 'anchored', 'anytag', 'builtinpresets', 'endearlier', 'endlater', 'expectedfix', 'feedback',
-    'fixregex', 'newtag', 'next_marks', 'next_markup', 'next_ready', 'next_source', 'nospans', 'pattern', 'pattern_dashed',
-    'pattern_dotted', 'pattern_double', 'pattern_solid', 'pattern_wavy', 'removespan', 'removetag', 'savedpresets',
-    'spanadded', 'spanremoved', 'spantype', 'startearlier', 'startlater', 'tag', 'tagcolor', 'taglabel', 'type_distractor',
-    'type_target', 'weight'];
+const STRINGS = [
+    'alternatives', 'anchored', 'anytag', 'builtinpresets', 'endearlier', 'endlater', 'error_importsize', 'expectedfix',
+    'feedback', 'fixregex', 'import_add', 'import_added', 'import_ambiguous', 'import_cancel', 'import_caption',
+    'import_exists', 'import_invalid', 'import_matched', 'import_notfound', 'import_result', 'import_row', 'import_summary',
+    'import_text', 'newtag', 'next_marks', 'next_markup', 'next_ready', 'next_source', 'nospans', 'pattern',
+    'pattern_dashed', 'pattern_dotted', 'pattern_double', 'pattern_solid', 'pattern_wavy', 'removespan', 'removetag',
+    'report_line', 'savedpresets', 'spanadded', 'spanremoved', 'spantype', 'startearlier', 'startlater', 'tag', 'tagcolor',
+    'taglabel', 'type_distractor', 'type_target', 'weight',
+];
 
 /** White space as defined by the PHP class document. */
 const SPACE = ' \\t\\n\\r\\f\\u000B\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000';
@@ -47,6 +51,9 @@ const BLANK = new RegExp(`^[${SPACE}]*$`, 'u');
 
 /** Something that looks like quick-tag markup. */
 const MARKUP = /\[\[[^]+?::[^]+?\]\]/;
+
+/** Order in which the results of an import are listed: what needs attention comes first. */
+const RESULTS = ['ambiguous', 'notfound', 'invalid', 'exists', 'matched'];
 
 /** Form values set by the one-click recipes; tags is the number of a built-in preset. */
 const RECIPES = {
@@ -81,6 +88,19 @@ const split = (text, granularity) => {
         return piece;
     });
 };
+
+/**
+ * Reads a file as base64, so that the server can check its encoding.
+ *
+ * @param {File} file File.
+ * @returns {Promise<String>}
+ */
+const readFile = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+});
 
 class Author {
     /**
@@ -156,6 +176,7 @@ class Author {
         let pending = null;
         this.source.addEventListener('input', () => {
             this.follow();
+            this.closeImport();
             pending = pending || new Pending('qtype_annotate/author_selector:text');
             clearTimeout(timer);
             timer = setTimeout(() => {
@@ -166,6 +187,7 @@ class Author {
             }, 200);
         });
         this.form.elements.granularitymode.addEventListener('change', () => {
+            this.closeImport();
             this.renderText();
             this.renderSpans();
         });
@@ -179,6 +201,7 @@ class Author {
             }
         });
         this.region('presets').addEventListener('change', () => this.toggleDelete());
+        this.region('file').addEventListener('change', event => this.openImport(event.target));
     }
 
     /**
@@ -213,6 +236,7 @@ class Author {
         const value = JSON.stringify({tags: this.tags, spans: this.spans});
         if (this.data.value !== value) {
             this.data.value = value;
+            this.closeImport();
             this.data.dispatchEvent(new Event('change', {bubbles: true}));
         }
         this.renderNext();
@@ -707,14 +731,195 @@ class Author {
         this.source.value = result.source;
         this.text = result.source;
         this.spans = JSON.parse(result.spans).map(span => ({group: 0, fix: '', fixregex: false, ...span}));
+        this.addMissingTags();
+        this.renderText();
+        this.renderTags();
+        this.renderSpans();
+    }
+
+    /**
+     * Creates the tags that spans use but the question does not have yet.
+     */
+    addMissingTags() {
         this.spans.forEach(span => {
             if (span.tag && !this.tags.some(tag => tag.label === span.tag)) {
                 this.tags.push({label: span.tag, ...this.style(this.tags.length)});
             }
         });
-        this.renderText();
+    }
+
+    /**
+     * What an import or export works on.
+     *
+     * @returns {Object} Web service arguments.
+     */
+    current() {
+        return {
+            source: this.source.value,
+            granularity: this.setting('granularitymode'),
+            spans: JSON.stringify(this.spans),
+        };
+    }
+
+    /**
+     * Downloads the marked spans as CSV.
+     *
+     * @returns {Promise}
+     */
+    exportcsvAction() {
+        return this.download('csv', 'text/csv');
+    }
+
+    /**
+     * Downloads the marked spans as JSON.
+     *
+     * @returns {Promise}
+     */
+    exportjsonAction() {
+        return this.download('json', 'application/json');
+    }
+
+    /**
+     * Downloads the marked spans.
+     *
+     * @param {String} format File format.
+     * @param {String} type Media type.
+     */
+    async download(format, type) {
+        if (!this.spans.length) {
+            this.showImport([el('p', {'class': 'alert alert-info', text: this.strings.nospans})]);
+            return;
+        }
+        const result = await this.request('qtype_annotate_export_flaws', {...this.current(), format});
+        if (result) {
+            const url = URL.createObjectURL(new Blob([result.content], {type: `${type};charset=utf-8`}));
+            el('a', {href: url, download: `flaws.${format}`}).click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    }
+
+    /**
+     * Previews the chosen file.
+     *
+     * @param {HTMLInputElement} input File field.
+     */
+    async openImport(input) {
+        const file = input.files[0];
+        if (!file) {
+            return;
+        }
+        this.closeImport();
+        const fail = error => this.showImport([el('p', {'class': 'alert alert-danger', text: error.message})]);
+        const pending = new Pending('qtype_annotate/author_selector:import');
+        try {
+            if (file.size > Number(this.root.dataset.maxbytes)) {
+                const limit = `${Math.floor(this.root.dataset.maxbytes / 1024)} KB`;
+                throw new Error(this.strings.error_importsize.replace('{$a}', () => limit));
+            }
+            await this.preview(await readFile(file), fail);
+        } catch (error) {
+            fail(error);
+        } finally {
+            // An empty field lets the same file be chosen again after a correction.
+            input.value = '';
+            pending.resolve();
+        }
+    }
+
+    /**
+     * Asks the server what an import would do, and shows it.
+     *
+     * @param {String} file Content of the file, base64 encoded.
+     * @param {Function} fail Receives an error.
+     */
+    async preview(file, fail) {
+        let args = null;
+        let result = null;
+        do {
+            // The form may change while the server works. The answer has to fit what is there now.
+            args = {...this.current(), tags: JSON.stringify(this.tags)};
+            result = await this.request('qtype_annotate_check_import', {...args, file}, fail);
+        } while (result && JSON.stringify(args) !== JSON.stringify({...this.current(), tags: JSON.stringify(this.tags)}));
+        if (result) {
+            this.showImport(this.renderImport(result.rows, JSON.parse(result.spans)));
+        }
+    }
+
+    /**
+     * Builds the preview of an import.
+     *
+     * @param {Object[]} rows Checked rows of the file.
+     * @param {Object[]} spans Spans that can be added.
+     * @returns {HTMLElement[]}
+     */
+    renderImport(rows, spans) {
+        const strings = this.strings;
+        const sorted = [...rows].sort((a, b) => RESULTS.indexOf(a.status) - RESULTS.indexOf(b.status) || a.number - b.number);
+        const lines = sorted.map(row => el('tr', {'data-status': row.status}, [
+            el('td', {text: row.number}),
+            el('td', {}, [el('code', {text: shorten(row.text)})]),
+            el('td', {}, [
+                el('strong', {text: strings[`import_${row.status}`]}),
+                ...(row.line ? [` (${strings.report_line.replace('{$a}', row.line)})`] : []),
+                ...row.notes.map(note => el('div', {'class': 'small', text: note})),
+            ]),
+        ]));
+        const heads = [strings.import_row, strings.import_text, strings.import_result];
+        const summary = strings.import_summary.replace('{$a->ready}', spans.length).replace('{$a->total}', rows.length);
+        const add = button(strings.import_add.replace('{$a}', spans.length), () => this.confirmImport(spans),
+            {'class': 'btn btn-sm btn-primary'});
+        return [
+            el('p', {'class': 'alert alert-info', text: summary}),
+            el('div', {'class': 'qtann-import', tabindex: 0, role: 'region', 'aria-label': strings.import_caption}, [
+                el('table', {'class': 'table table-sm'}, [
+                    el('caption', {'class': 'visually-hidden', text: strings.import_caption}),
+                    el('thead', {}, [el('tr', {}, heads.map(text => el('th', {scope: 'col', text})))]),
+                    el('tbody', {}, lines),
+                ]),
+            ]),
+            el('div', {'class': 'qtann-row'}, [
+                ...(spans.length ? [add] : []),
+                button(strings.import_cancel, () => {
+                    this.closeImport();
+                    this.region('file').focus();
+                }),
+            ]),
+        ];
+    }
+
+    /**
+     * Adds the previewed flaws.
+     *
+     * @param {Object[]} spans New spans.
+     */
+    confirmImport(spans) {
+        this.spans = [...this.spans, ...spans].sort((a, b) => a.from - b.from);
+        this.active = null;
+        this.addMissingTags();
         this.renderTags();
         this.renderSpans();
+        this.announce(this.strings.import_added.replace('{$a}', spans.length));
+        this.region('text').focus();
+    }
+
+    /**
+     * Shows something in the import area and moves the focus there.
+     *
+     * @param {HTMLElement[]} content Content.
+     */
+    showImport(content) {
+        const region = this.region('import');
+        region.replaceChildren(...content);
+        region.hidden = false;
+        region.focus();
+    }
+
+    /**
+     * Drops the preview, which only fits the text and flaws it was made for.
+     */
+    closeImport() {
+        this.region('import').hidden = true;
+        this.region('import').replaceChildren();
     }
 
     /**
@@ -722,15 +927,16 @@ class Author {
      *
      * @param {String} methodname Name.
      * @param {Object} args Arguments besides the context.
+     * @param {Function} fail Shows an error.
      * @returns {Promise<Object|null>} Result, null after an error was shown.
      */
-    async request(methodname, args) {
+    async request(methodname, args, fail = showException) {
         const pending = new Pending(`qtype_annotate/author_selector:${methodname}`);
         try {
             const contextid = Number(this.root.dataset.contextid);
             return await Promise.resolve(fetchMany([{methodname, args: {contextid, ...args}}])[0]);
         } catch (error) {
-            showException(error);
+            fail(error);
             return null;
         } finally {
             pending.resolve();

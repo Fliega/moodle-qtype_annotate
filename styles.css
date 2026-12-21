@@ -371,6 +371,21 @@
     margin-block: 0.25rem;
 }
 
+.qtann-file {
+    width: auto;
+    max-width: 100%;
+}
+
+.qtann-import {
+    max-height: 24rem;
+    overflow: auto;
+}
+
+.qtann-import code {
+    color: inherit;
+    overflow-wrap: break-word;
+}
+
 .qtann-check {
     display: flex;
     gap: 0.4rem;

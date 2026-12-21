@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Import flaws from a CSV or JSON file in the editing form. A preview shows where each one belongs before anything changes.
+- Export the flaws of a question as CSV or JSON.
+
 ## 0.2.0
 
 - New course report, **Missed flaws**: the flaws of a quiz, most often missed first, for everybody or one group.
