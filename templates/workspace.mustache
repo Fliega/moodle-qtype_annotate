@@ -1,0 +1,125 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_annotate/workspace
+
+    The text with its highlights. While the question is open it also holds the tools, which
+    qtype_annotate/student_highlighter brings to life.
+
+    Context variables required for this template:
+    * id - unique element id
+    * readonly - whether the response is final
+    * inputname, value - hidden field that carries the response
+    * text - rendered source text
+    * mode, usetags, usefixes, presegmented - interaction
+    * tags - list of number, label, color, pattern and hotkey
+    * tagsjson, chunks - data for the script
+    * maxhighlights, maxfix - limits
+    * help - how to answer
+    * targetcount - number of flaws, 0 to hide it
+    * entries, hasentries - highlights as a list, only when read-only
+
+    Example context (json):
+    {
+        "id": "question-1-1_qtann",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "value": "",
+        "text": "<div class=\"qtann-line\"><span class=\"qtann-code\"><span class=\"qtann-u\" data-i=\"0\">SELECT</span></span></div>",
+        "mode": "brush",
+        "usetags": true,
+        "usefixes": false,
+        "presegmented": false,
+        "tags": [{"number": 1, "label": "Security", "color": "#0072b2", "pattern": "solid", "hotkey": 1}],
+        "tagsjson": "[]",
+        "chunks": "",
+        "maxhighlights": 200,
+        "maxfix": 1000,
+        "help": "Drag across the text.",
+        "targetcount": 3,
+        "entries": [],
+        "hasentries": false
+    }
+}}
+<div id="{{id}}" class="qtann" data-mode="{{mode}}" data-tags="{{tagsjson}}" data-chunks="{{chunks}}"
+     data-fixes="{{#usefixes}}1{{/usefixes}}" data-max="{{maxhighlights}}" data-maxfix="{{maxfix}}">
+    {{^readonly}}
+        <p class="qtann-help text-body-secondary" id="{{id}}_help">{{help}}</p>
+        <noscript><p class="alert alert-warning">{{#str}} needsjavascript, qtype_annotate {{/str}}</p></noscript>
+    {{/readonly}}
+    <div class="qtann-toolbar">
+        {{#usetags}}
+            <div class="qtann-tags" role="group" aria-label="{{#str}} tags, qtype_annotate {{/str}}">
+                {{#tags}}
+                    {{#readonly}}
+                        <span class="qtann-tag" style="--qtann-tag: {{color}}">
+                            <span class="qtann-swatch qtann-p-{{pattern}}" aria-hidden="true"></span>{{label}}
+                        </span>
+                    {{/readonly}}
+                    {{^readonly}}
+                        <button type="button" class="qtann-tag btn btn-sm" data-action="tag" data-tag="{{number}}"
+                                aria-pressed="false" style="--qtann-tag: {{color}}">
+                            <span class="qtann-swatch qtann-p-{{pattern}}" aria-hidden="true"></span>{{label}}
+                            {{#hotkey}}<kbd class="qtann-key" aria-hidden="true">{{hotkey}}</kbd>{{/hotkey}}
+                            <span class="qtann-count" data-region="count"></span>
+                        </button>
+                    {{/readonly}}
+                {{/tags}}
+            </div>
+        {{/usetags}}
+        {{^readonly}}
+            <div class="qtann-status">
+                <span data-region="status"></span>
+                {{#targetcount}}
+                    <span class="qtann-goal">{{#str}} targetstofind, qtype_annotate, {{targetcount}} {{/str}}</span>
+                {{/targetcount}}
+            </div>
+            <div class="qtann-actions" role="group" aria-label="{{#str}} actions, qtype_annotate {{/str}}">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="undo" disabled>
+                    {{#str}} undo, qtype_annotate {{/str}}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="redo" disabled>
+                    {{#str}} redo, qtype_annotate {{/str}}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="reset" disabled>
+                    {{#str}} reset, qtype_annotate {{/str}}
+                </button>
+            </div>
+        {{/readonly}}
+    </div>
+    <div class="qtann-stage">
+        {{#readonly}}
+            <div class="qtann-text" data-region="text" dir="auto">{{{text}}}</div>
+        {{/readonly}}
+        {{^readonly}}
+            <div class="qtann-text qtann-live" data-region="text" dir="auto" tabindex="0" role="application"
+                 aria-label="{{#str}} textlabel, qtype_annotate {{/str}}" aria-describedby="{{id}}_help {{id}}_keys">{{{text}}}</div>
+            <div class="qtann-popover" data-region="popover" role="dialog"
+                 aria-label="{{#str}} highlightoptions, qtype_annotate {{/str}}" hidden></div>
+        {{/readonly}}
+    </div>
+    {{^readonly}}
+        <input type="hidden" name="{{inputname}}" value="{{value}}" data-region="input">
+        <div class="qtann-live" aria-live="polite" data-region="live"></div>
+        <details class="qtann-keys">
+            <summary>{{#str}} keyboardhelp, qtype_annotate {{/str}}</summary>
+            <p id="{{id}}_keys">{{#str}} keyboardhelp_text, qtype_annotate {{/str}}</p>
+        </details>
+        <div class="qtann-list" data-region="list"></div>
+    {{/readonly}}
+    {{#readonly}}{{#hasentries}}{{> qtype_annotate/entries }}{{/hasentries}}{{/readonly}}
+</div>

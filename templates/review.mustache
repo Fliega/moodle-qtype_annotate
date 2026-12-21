@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_annotate/review
+
+    Review of an attempt: the text with colour-coded findings, an optional side-by-side
+    comparison with the model answer, and the findings as a list.
+
+    Context variables required for this template:
+    * id - unique element id
+    * overlay - text with the state of every highlight
+    * sidebyside - whether the model answer may be shown
+    * student, model - the two texts of the comparison
+    * judged - whether the states are shown
+    * entries, hasentries - findings
+
+    Example context (json):
+    {
+        "id": "question-1-1_qtann",
+        "overlay": "<div class=\"qtann-line\"><span class=\"qtann-code\">SELECT</span></div>",
+        "sidebyside": true,
+        "student": "<div class=\"qtann-line\"><span class=\"qtann-code\">SELECT</span></div>",
+        "model": "<div class=\"qtann-line\"><span class=\"qtann-code\">SELECT</span></div>",
+        "judged": true,
+        "entries": [{"number": 1, "text": "SELECT", "tag": "Logic", "fix": "", "state": "wrong", "statetext": "No issue here",
+            "symbol": "✗", "notes": [], "feedback": ""}],
+        "hasentries": true
+    }
+}}
+<div id="{{id}}" class="qtann qtann-review">
+    <div class="qtann-toolbar">
+        {{#judged}}
+            <ul class="qtann-legend">
+                <li class="qtann-is-right"><span aria-hidden="true">✓</span> {{#str}} state_right, qtype_annotate {{/str}}</li>
+                <li class="qtann-is-partial"><span aria-hidden="true">~</span> {{#str}} state_partial, qtype_annotate {{/str}}</li>
+                <li class="qtann-is-wrong"><span aria-hidden="true">✗</span> {{#str}} state_wrong, qtype_annotate {{/str}}</li>
+                {{#sidebyside}}
+                    <li class="qtann-is-missed"><span aria-hidden="true">!</span> {{#str}} state_missed, qtype_annotate {{/str}}</li>
+                {{/sidebyside}}
+            </ul>
+        {{/judged}}
+        {{#sidebyside}}
+            <div class="btn-group btn-group-sm qtann-views" role="group" aria-label="{{#str}} view, qtype_annotate {{/str}}">
+                <button type="button" class="btn btn-outline-secondary active" data-view="overlay" aria-pressed="true">
+                    {{#str}} view_overlay, qtype_annotate {{/str}}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-view="compare" aria-pressed="false">
+                    {{#str}} view_compare, qtype_annotate {{/str}}
+                </button>
+            </div>
+        {{/sidebyside}}
+    </div>
+    <div data-panel="overlay"><div class="qtann-text" dir="auto">{{{overlay}}}</div></div>
+    {{#sidebyside}}
+        <div class="qtann-compare" data-panel="compare" hidden>
+            <section>
+                <h5>{{#str}} yourhighlights, qtype_annotate {{/str}}</h5>
+                <div class="qtann-text" dir="auto">{{{student}}}</div>
+            </section>
+            <section>
+                <h5>{{#str}} modelanswer, qtype_annotate {{/str}}</h5>
+                <div class="qtann-text" dir="auto">{{{model}}}</div>
+            </section>
+        </div>
+    {{/sidebyside}}
+    {{#hasentries}}{{> qtype_annotate/entries }}{{/hasentries}}
+</div>

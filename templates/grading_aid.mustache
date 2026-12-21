@@ -1,0 +1,39 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_annotate/grading_aid
+
+    Suggestion for the person who grades a hybrid question by hand.
+
+    Context variables required for this template:
+    * suggestion - suggested mark
+    * found - summary of what was found
+    * entries, hasentries - highlights with their state
+
+    Example context (json):
+    {
+        "suggestion": "Suggested mark for places and tags: 0.75 out of 1.00",
+        "found": "3 of 4 found, 1 wrong highlight",
+        "entries": [{"number": 1, "text": "$id", "tag": "Security", "fix": "Your correction: use a placeholder", "state": "right",
+            "statetext": "Right", "symbol": "✓", "notes": [], "feedback": ""}],
+        "hasentries": true
+    }
+}}
+<div class="qtann qtann-aid">
+    <p><strong>{{suggestion}}</strong><br>{{found}}</p>
+    {{#hasentries}}{{> qtype_annotate/entries }}{{/hasentries}}
+</div>

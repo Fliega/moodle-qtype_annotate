@@ -1,0 +1,109 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_annotate/author
+
+    Marking panel of the editing form, filled by qtype_annotate/author_selector.
+
+    Context variables required for this template:
+    * id - unique element id
+    * contextid - context of the question category
+    * canmanage - whether presets can be saved
+    * builtin, saved - presets as JSON
+    * colors, patterns - tag styles as JSON
+    * maxtags - most tags in a question
+
+    Example context (json):
+    {
+        "id": "qtann123",
+        "contextid": 1,
+        "canmanage": true,
+        "builtin": "[]",
+        "saved": "[]",
+        "colors": "[\"#0072b2\"]",
+        "patterns": "[\"solid\"]",
+        "maxtags": 20
+    }
+}}
+<div id="{{id}}" class="qtann qtann-author" data-contextid="{{contextid}}" data-canmanage="{{#canmanage}}1{{/canmanage}}"
+     data-builtin="{{builtin}}" data-saved="{{saved}}" data-colors="{{colors}}" data-patterns="{{patterns}}"
+     data-maxtags="{{maxtags}}">
+    <noscript><p class="alert alert-info">{{#str}} authornoscript, qtype_annotate {{/str}}</p></noscript>
+    <div class="qtann-next alert alert-info" data-region="next" role="status"></div>
+    <div class="qtann-recipes" role="group" aria-label="{{#str}} recipes, qtype_annotate {{/str}}">
+        <span>{{#str}} recipes, qtype_annotate {{/str}}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-recipe="code">
+            {{#str}} recipe_code, qtype_annotate {{/str}}
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-recipe="reading">
+            {{#str}} recipe_reading, qtype_annotate {{/str}}
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-recipe="grammar">
+            {{#str}} recipe_grammar, qtype_annotate {{/str}}
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-recipe="contract">
+            {{#str}} recipe_contract, qtype_annotate {{/str}}
+        </button>
+    </div>
+    <fieldset class="qtann-tagedit">
+        <legend class="h6">{{#str}} tags, qtype_annotate {{/str}}</legend>
+        <div data-region="tags"></div>
+        <div class="qtann-row">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="addtag">
+                {{#str}} addtag, qtype_annotate {{/str}}
+            </button>
+            <label for="{{id}}_preset">{{#str}} preset, qtype_annotate {{/str}}</label>
+            <select id="{{id}}_preset" class="form-select form-select-sm" data-region="presets"></select>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="usepreset">
+                {{#str}} usepreset, qtype_annotate {{/str}}
+            </button>
+            {{#canmanage}}
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="savepreset">
+                    {{#str}} savepreset, qtype_annotate {{/str}}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-action="deletepreset" hidden>
+                    {{#str}} deletepreset, qtype_annotate {{/str}}
+                </button>
+            {{/canmanage}}
+        </div>
+        {{#canmanage}}
+            <div class="qtann-row" data-region="savepreset" hidden>
+                <label for="{{id}}_presetname">{{#str}} presetname, qtype_annotate {{/str}}</label>
+                <input type="text" id="{{id}}_presetname" class="form-control form-control-sm" maxlength="100"
+                       data-region="presetname">
+                <button type="button" class="btn btn-sm btn-primary" data-action="confirmpreset">
+                    {{#str}} save, qtype_annotate {{/str}}
+                </button>
+            </div>
+        {{/canmanage}}
+    </fieldset>
+    <div class="qtann-row">
+        <button type="button" class="btn btn-sm btn-secondary" data-action="parse">
+            {{#str}} parsemarkup, qtype_annotate {{/str}}
+        </button>
+        <span class="text-body-secondary">{{#str}} parsemarkup_hint, qtype_annotate {{/str}}</span>
+    </div>
+    <div class="qtann-split">
+        <div class="qtann-stage">
+            <div class="qtann-text qtann-live" data-region="text" dir="auto" tabindex="0" role="application"
+                 aria-label="{{#str}} authortextlabel, qtype_annotate {{/str}}" aria-describedby="{{id}}_keys"></div>
+            <p id="{{id}}_keys" class="text-body-secondary small">{{#str}} authorhelp, qtype_annotate {{/str}}</p>
+        </div>
+        <div data-region="spans"></div>
+    </div>
+    <div class="qtann-live" aria-live="polite" data-region="live"></div>
+</div>
