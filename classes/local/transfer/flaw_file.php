@@ -100,12 +100,23 @@ final class flaw_file {
             $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
             return json_encode(['flaws' => $rows], $flags) . "\n";
         }
+        $cells = array_map(fn(array $row): array => array_map(fn(string $field): mixed => $row[$field], self::FIELDS), $rows);
+        return self::csv(self::FIELDS, $cells);
+    }
+
+    /**
+     * Writes any table as CSV in the same way, with a byte order mark and protected cells.
+     *
+     * @param string[] $header Column names.
+     * @param array[] $rows Rows of cells.
+     * @return string
+     */
+    public static function csv(array $header, array $rows): string {
         $stream = fopen('php://temp', 'w+');
         fwrite($stream, self::BOM);
-        fputcsv($stream, self::FIELDS, ',', '"', '', "\r\n");
+        fputcsv($stream, $header, ',', '"', '', "\r\n");
         foreach ($rows as $row) {
-            $cells = array_map(fn(string $field): string => self::cell($row[$field]), self::FIELDS);
-            fputcsv($stream, $cells, ',', '"', '', "\r\n");
+            fputcsv($stream, array_map([self::class, 'cell'], array_values($row)), ',', '"', '', "\r\n");
         }
         $content = stream_get_contents($stream, -1, 0);
         fclose($stream);

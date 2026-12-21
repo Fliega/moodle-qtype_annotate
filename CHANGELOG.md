@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- The course report is now called **Annotate report** and has a second tab, **Wrong highlights**: the decoys students
+  fell for and the places without a flaw they marked, with the tags they chose and a heat map of each text.
+- Both tabs can be downloaded as CSV for the chosen quiz and group.
+
 ## 0.3.0
 
 - Import flaws from a CSV or JSON file in the editing form. A preview shows where each one belongs before anything changes.

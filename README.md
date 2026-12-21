@@ -28,7 +28,7 @@ partial credit and shows exactly what was right, wrong and missed.
 - Your own tags with colours and line patterns, and tag presets to reuse in a course.
 - Alternative groups, when either of two places is a right answer.
 - Random variants: `{first | second}` becomes one of its alternatives in each attempt.
-- A report of the flaws a class missed most often in a quiz.
+- A report of the flaws a class missed most often in a quiz, and of what it highlighted by mistake, with CSV downloads.
 
 ![Review of an attempt](docs/screenshots/review.png)
 
@@ -72,9 +72,9 @@ spreadsheet could run as a formula starts with an apostrophe, which the import r
 
 ![Preview of an import](docs/screenshots/import.png)
 
-## Report: missed flaws
+## Report: missed flaws and wrong highlights
 
-Open a course and go to **Reports > Missed flaws**. The link appears once a quiz has finished answers to Annotate
+Open a course and go to **Reports > Annotate report**. The link appears once a quiz has finished answers to Annotate
 questions, which can take up to five minutes. Pick a quiz, and a group if the quiz uses groups. The table lists every
 flaw, most often missed first, with the share of answers that missed it, got it partly right or found it.
 
@@ -83,6 +83,14 @@ flaw, most often missed first, with the share of answers that missed it, got it 
 - If a question was changed between attempts, each version is listed separately.
 
 ![The flaws a class missed most often](docs/screenshots/report.png)
+
+The **Wrong highlights** tab shows the other side: decoys students fell for, and places without a flaw that they
+marked, most often first, with the tags they chose. A heat map of each text shades what was marked by mistake; every
+shaded part also shows the number of answers, so the colour is never needed to read it. Places in a random variant are
+counted for that variant only.
+
+**Download CSV** saves the current tab for the chosen quiz and group. Neither the page nor the download names any
+student, and cells that a spreadsheet could run as a formula start with an apostrophe.
 
 ## Requirements
 
@@ -114,7 +122,7 @@ Under **Site administration > Plugins > Question types > Annotate**:
 | --- | --- | --- |
 | `qtype/annotate:managetagsets` | Saving and deleting tag presets | Editing teacher, manager |
 
-Anyone who may see the reports of a quiz (`mod/quiz:viewreports`) can open the missed flaws report for it.
+Anyone who may see the reports of a quiz (`mod/quiz:viewreports`) can open the report for it, and download it.
 
 The editing form uses five web services: `qtype_annotate_parse_markup`, `qtype_annotate_check_import`,
 `qtype_annotate_export_flaws`, `qtype_annotate_save_tagset` and `qtype_annotate_delete_tagset`.
@@ -135,14 +143,14 @@ colour, and review states carry a symbol and a word. Light and dark themes are s
 
 - The Moodle app is not supported. Students need a browser.
 - Answering needs JavaScript.
-- The missed flaws report covers quizzes only, one at a time.
+- The report covers quizzes only, one at a time. The page lists up to 50 wrong places and 10 heat maps; the download
+  has every place.
 - Syntax colours are a light reading aid, not a full parser. They never affect grading.
 - Very long texts are slower to work with when highlights snap to characters. Prefer words or lines there.
 
 ## Roadmap
 
 - Moodle app support
-- Wrong highlights in the report, with a CSV download
 
 ## Support
 

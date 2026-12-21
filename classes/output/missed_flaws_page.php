@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace qtype_annotate\output;
 
 use core\output\renderer_base;
+use qtype_annotate\local\report\answer_reader;
 use qtype_annotate\local\report\flaw_count;
 use qtype_annotate\local\report\missed_flaws;
 
@@ -37,21 +38,21 @@ final class missed_flaws_page implements \core\output\renderable, \core\output\t
     /**
      * Constructor.
      *
-     * @param missed_flaws $report Report to show.
+     * @param answer_reader $reader Reader that fed the counter.
+     * @param missed_flaws $report Counted flaws.
      */
     public function __construct(
-        /** @var missed_flaws Report. */
+        /** @var answer_reader Reader. */
+        private readonly answer_reader $reader,
+        /** @var missed_flaws Counted flaws. */
         private readonly missed_flaws $report
     ) {
     }
 
     #[\Override]
     public function export_for_template(renderer_base $output): array {
-        $counts = $this->report->collect();
-        $versions = [];
-        foreach ($counts as $count) {
-            $versions[$count->entryid][$count->version] = true;
-        }
+        $counts = $this->report->counts();
+        $versions = self::versions($counts);
         $rows = array_map(
             fn(flaw_count $count): array => self::row($count, count($versions[$count->entryid]) > 1),
             $counts
@@ -59,9 +60,54 @@ final class missed_flaws_page implements \core\output\renderable, \core\output\t
         return [
             'rows' => $rows,
             'hasrows' => (bool)$rows,
-            'answers' => $this->report->answers,
-            'blank' => $this->report->blank,
+            'answers' => $this->reader->answers,
+            'blank' => $this->reader->blank,
         ];
+    }
+
+    /**
+     * Column names and rows for a CSV download.
+     *
+     * @return array[] Header and rows.
+     */
+    public function csv(): array {
+        $header = [
+            get_string('question'),
+            get_string('version'),
+            get_string('report_column_line', 'qtype_annotate'),
+            get_string('type_target', 'qtype_annotate'),
+            get_string('report_column_tags', 'qtype_annotate'),
+            get_string('report_column_answers', 'qtype_annotate'),
+            get_string('response_missed', 'qtype_annotate'),
+            get_string('response_partial', 'qtype_annotate'),
+            get_string('response_right', 'qtype_annotate'),
+        ];
+        $rows = array_map(fn(flaw_count $count): array => [
+            format_string($count->question, true, ['escape' => false]),
+            $count->version,
+            $count->line,
+            implode(' | ', $count->texts),
+            implode(', ', $count->tags),
+            $count->answers(),
+            $count->missed,
+            $count->partial,
+            $count->found,
+        ], $this->report->counts());
+        return [$header, $rows];
+    }
+
+    /**
+     * Versions seen of each question.
+     *
+     * @param object[] $counts Counts with the properties entryid and version.
+     * @return array[] Versions by question bank entry id.
+     */
+    public static function versions(array $counts): array {
+        $versions = [];
+        foreach ($counts as $count) {
+            $versions[$count->entryid][$count->version] = true;
+        }
+        return $versions;
     }
 
     /**
@@ -110,7 +156,7 @@ final class missed_flaws_page implements \core\output\renderable, \core\output\t
      * @param string $text Marked text.
      * @return string
      */
-    private static function excerpt(string $text): string {
+    public static function excerpt(string $text): string {
         $text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
         return \core_text::strlen($text) > self::EXCERPT ? \core_text::substr($text, 0, self::EXCERPT - 1) . '…' : $text;
     }

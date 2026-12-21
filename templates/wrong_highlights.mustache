@@ -1,0 +1,133 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_annotate/wrong_highlights
+
+    What a class highlighted by mistake: decoys, other places and heat maps of the texts.
+
+    Context variables required for this template:
+    * answers - number of answers with a highlight
+    * blank - number of answers without a highlight
+    * tables, hastables - decoys that were highlighted, then other places that were highlighted
+    * moreplaces - number of places that are only in the download
+    * maps, hasmaps - texts with the number of answers that marked each part by mistake
+
+    Example context (json):
+    {
+        "answers": 20,
+        "blank": 1,
+        "tables": [{
+            "region": "places",
+            "heading": "Other places highlighted by mistake",
+            "caption": "Places without a flaw, most often highlighted first",
+            "first": "Highlighted text",
+            "rows": [{
+                "text": "users",
+                "line": 1,
+                "near": true,
+                "question": "Query review",
+                "version": 2,
+                "variant": 1,
+                "tags": [{"label": "Security", "count": 2}, {"label": "Style", "count": 1}],
+                "hastags": true,
+                "count": 3,
+                "total": 10,
+                "percent": 30
+            }]
+        }],
+        "hastables": true,
+        "moreplaces": 0,
+        "maps": [{
+            "question": "Query review",
+            "version": 0,
+            "variant": 0,
+            "answers": 20,
+            "text": "<div class=\"qtann-line\"><span class=\"qtann-code\">SELECT name</span></div>"
+        }],
+        "hasmaps": true
+    }
+}}
+<p class="text-body-secondary">
+    {{#str}} report_basis, qtype_annotate, { "answers": {{answers}}, "blank": {{blank}} } {{/str}}
+</p>
+{{^hastables}}
+    <div class="alert alert-info">{{#str}} report_nowrong, qtype_annotate {{/str}}</div>
+{{/hastables}}
+{{#tables}}
+    <h3 class="h5 mt-4">{{heading}}</h3>
+    <div class="table-responsive">
+        <table class="table qtann-report" data-region="{{region}}">
+            <caption class="visually-hidden">{{caption}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{first}}</th>
+                    <th scope="col">{{#str}} question, core {{/str}}</th>
+                    <th scope="col">{{#str}} report_column_marked, qtype_annotate {{/str}}</th>
+                    <th scope="col">{{#str}} report_column_chosen, qtype_annotate {{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                    <tr>
+                        <th scope="row">
+                            <code dir="auto">{{text}}</code>
+                            <div class="qtann-reportnote">
+                                {{#str}} report_line, qtype_annotate, {{line}} {{/str}}{{#near}} · {{#str}} report_kind_near, qtype_annotate {{/str}}{{/near}}
+                            </div>
+                        </th>
+                        <td>
+                            {{{question}}}
+                            {{#version}}<div class="qtann-reportnote">{{#str}} report_version, qtype_annotate, {{version}} {{/str}}</div>{{/version}}
+                            {{#variant}}<div class="qtann-reportnote">{{#str}} report_variant, qtype_annotate, {{variant}} {{/str}}</div>{{/variant}}
+                        </td>
+                        <td>
+                            <strong>{{#str}} percents, core, {{percent}} {{/str}}</strong>
+                            {{#str}} report_count, qtype_annotate, { "count": {{count}}, "total": {{total}} } {{/str}}
+                            <div class="qtann-meter" aria-hidden="true"><div style="width: {{percent}}%"></div></div>
+                        </td>
+                        <td>
+                            {{#hastags}}
+                                <ul class="list-unstyled mb-0">
+                                    {{#tags}}<li>{{label}} <span class="qtann-reportnote">({{count}})</span></li>{{/tags}}
+                                </ul>
+                            {{/hastags}}
+                            {{^hastags}}<span class="text-body-secondary">-</span>{{/hastags}}
+                        </td>
+                    </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+{{/tables}}
+{{#moreplaces}}
+    <p class="text-body-secondary">{{#str}} report_moreplaces, qtype_annotate, {{moreplaces}} {{/str}}</p>
+{{/moreplaces}}
+{{#hasmaps}}
+    <h3 class="h5 mt-4">{{#str}} report_heatmaps, qtype_annotate {{/str}}</h3>
+    <p class="text-body-secondary">{{#str}} report_heatmaps_help, qtype_annotate {{/str}}</p>
+    {{#maps}}
+        <section class="qtann-heatmap mb-4">
+            <h4 class="h6">
+                {{{question}}}
+                {{#version}}<span class="qtann-reportnote">· {{#str}} report_version, qtype_annotate, {{version}} {{/str}}</span>{{/version}}
+                {{#variant}}<span class="qtann-reportnote">· {{#str}} report_variant, qtype_annotate, {{variant}} {{/str}}</span>{{/variant}}
+                <span class="qtann-reportnote">· {{#str}} report_mapanswers, qtype_annotate, {{answers}} {{/str}}</span>
+            </h4>
+            <div class="qtann-text" dir="auto">{{{text}}}</div>
+        </section>
+    {{/maps}}
+{{/hasmaps}}

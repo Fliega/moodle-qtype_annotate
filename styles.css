@@ -426,3 +426,28 @@
     height: 100%;
     background-color: var(--bs-danger, #ca3120);
 }
+
+/* Heat map of wrong highlights: the shade grows with the count, and the count is always shown as a badge. */
+.qtann-heatmap .qtann-on {
+    --qtann-line: var(--bs-danger, #ca3120);
+}
+
+.qtann-heatmap .qtann-is-heat1 {
+    background-color: color-mix(in srgb, var(--qtann-line) 12%, transparent);
+    border-bottom-style: dotted;
+}
+
+.qtann-heatmap .qtann-is-heat2 {
+    background-color: color-mix(in srgb, var(--qtann-line) 24%, transparent);
+    border-bottom-style: dashed;
+}
+
+.qtann-heatmap .qtann-is-heat3 {
+    background-color: color-mix(in srgb, var(--qtann-line) 38%, transparent);
+}
+
+.qtann-heatmap .qtann-is-heat4 {
+    background-color: color-mix(in srgb, var(--qtann-line) 55%, transparent);
+    border-bottom-width: 4px;
+    border-bottom-style: double;
+}
