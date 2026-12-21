@@ -106,8 +106,53 @@ class behat_qtype_annotate extends behat_base {
      * @param int $count Expected number.
      */
     public function words_should_be_highlighted(int $count): void {
-        $this->execute('behat_general::should_exist', ["(//*[@data-i][contains(@class, 'qtann-on')])[$count]", 'xpath_element']);
+        $this->count_units('qtann-on', $count);
+    }
+
+    /**
+     * Checks how many highlighted words the tag filter fades out.
+     *
+     * @Then /^"(?P<count>\d+)" words should be faded in the annotate text$/
+     * @param int $count Expected number.
+     */
+    public function words_should_be_faded(int $count): void {
+        $this->count_units('qtann-dim', $count);
+    }
+
+    /**
+     * Checks which tag button is pressed, as the brush or the filter.
+     *
+     * @Then /^"(?P<label>[^"]*)" should be the pressed annotate tag$/
+     * @param string $label Tag label.
+     */
+    public function tag_should_be_pressed(string $label): void {
+        $literal = behat_context_helper::escape($label);
+        $pressed = "//button[@data-action='tag'][@aria-pressed='true']";
+        $this->execute('behat_general::should_exist', ["{$pressed}[contains(normalize-space(.), $literal)]", 'xpath_element']);
+        $this->execute('behat_general::should_not_exist', ["({$pressed})[2]", 'xpath_element']);
+    }
+
+    /**
+     * Checks that no tag button is pressed.
+     *
+     * @Then /^no annotate tag should be pressed$/
+     */
+    public function no_tag_should_be_pressed(): void {
+        $this->execute('behat_general::should_not_exist', ["//button[@data-action='tag'][@aria-pressed='true']", 'xpath_element']);
+    }
+
+    /**
+     * Checks how many units in the text carry a class.
+     *
+     * @param string $class CSS class.
+     * @param int $count Expected number.
+     */
+    private function count_units(string $class, int $count): void {
+        $units = "//*[@data-region='text']//*[@data-i][contains(concat(' ', @class, ' '), ' $class ')]";
+        if ($count > 0) {
+            $this->execute('behat_general::should_exist', ["($units)[$count]", 'xpath_element']);
+        }
         $next = $count + 1;
-        $this->execute('behat_general::should_not_exist', ["(//*[@data-i][contains(@class, 'qtann-on')])[$next]", 'xpath_element']);
+        $this->execute('behat_general::should_not_exist', ["($units)[$next]", 'xpath_element']);
     }
 }

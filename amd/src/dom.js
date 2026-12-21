@@ -75,6 +75,9 @@ export const select = (options, selected, attributes = {}) => {
     return element;
 };
 
+/** Units read for a quote: one more than the 80 characters shorten() allows, so a cut quote ends with an ellipsis. */
+export const QUOTE = 81;
+
 /**
  * Shortens a text for a list or an announcement.
  *

@@ -135,7 +135,8 @@ questions, as user preferences that Moodle's privacy tools can export.
 ## Accessibility
 
 Everything works with the keyboard, and changes are announced to screen readers. Tags differ by line pattern as well as
-colour, and review states carry a symbol and a word. Light and dark themes are supported.
+colour, and review states carry a symbol and a word. Light and dark themes are supported. Automated checks (axe, WCAG
+2.2 AA with colour contrast) run on answering, review, the editing form and both report views.
 
 ![Review of an attempt in the dark theme](docs/screenshots/review-dark.png)
 
@@ -153,11 +154,13 @@ needs mobile services enabled; nothing else is to be set up.
 - The report covers quizzes only, one at a time. The page lists up to 50 wrong places and 10 heat maps; the download
   has every place.
 - Syntax colours are a light reading aid, not a full parser. They never affect grading.
-- Very long texts are slower to work with when highlights snap to characters. Prefer words or lines there.
+- Source texts can have up to 20,000 characters (an admin setting). At that size in character mode, every step stays
+  under 35 ms in a desktop browser, except a single highlight over the whole text, which takes about a quarter of a
+  second to draw.
 
 ## Roadmap
 
-- Checks on real phones and tablets with screen readers, and faster work on very long texts
+- Stable 1.0.0 after checks on real phones and tablets, with VoiceOver and NVDA, and in the Moodle app
 
 ## Support
 

@@ -27,7 +27,7 @@ import {exception as showException} from 'core/notification';
 import {getStrings} from 'core/str';
 import Pending from 'core/pending';
 import Surface from 'qtype_annotate/surface';
-import {button, el, resizers, select, shorten} from 'qtype_annotate/dom';
+import {QUOTE, button, el, resizers, select, shorten} from 'qtype_annotate/dom';
 
 /** Language strings used by the script. */
 const STRINGS = [
@@ -129,7 +129,7 @@ class Author {
             isMarked: index => this.spanAt(index) !== null,
             open: index => this.focusSpan(this.spanAt(index)),
             key: event => this.key(event),
-            moved: (start, end) => this.announce(shorten(this.surface.text(start, end))),
+            moved: (start, end) => this.announce(shorten(this.surface.text(start, end, QUOTE))),
             anchored: () => this.announce(strings.anchored),
         });
         this.listen();
@@ -502,7 +502,7 @@ class Author {
         body.push(labelled(strings.feedback, input('feedback', {rows: 2})));
         return el('li', {'class': 'qtann-entry', 'data-row': index}, [
             el('div', {'class': 'qtann-row'}, [
-                el('code', {'class': 'qtann-quote', text: range ? shorten(this.surface.text(...range)) : ''}),
+                el('code', {'class': 'qtann-quote', text: range ? shorten(this.surface.text(...range, QUOTE)) : ''}),
                 resizers(strings, (start, end) => this.resize(index, start, end)),
                 button(strings.removespan, () => this.removeSpan(index), {'class': 'btn btn-sm btn-outline-danger'}),
             ]),

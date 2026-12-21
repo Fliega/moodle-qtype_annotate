@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_annotate';
-$plugin->version = 2026122104;
+$plugin->version = 2026122105;
 $plugin->requires = 2024100700; // Moodle 4.5 LTS.
 $plugin->supported = [405, 503];
-$plugin->maturity = MATURITY_BETA;
-$plugin->release = '0.5.0';
+$plugin->maturity = MATURITY_RC;
+$plugin->release = '1.0.0-rc1';

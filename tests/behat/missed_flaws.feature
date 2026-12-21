@@ -76,3 +76,12 @@ Feature: See which flaws a class missed and what it highlighted by mistake
     And I should see "Where students highlighted by mistake"
     And "Download CSV" "button" should exist
     And I should not see "Bob"
+
+  @javascript @accessibility
+  Scenario: Both views of the report meet accessibility standards
+    When I am on the "C1" "Course" page logged in as "teacher"
+    And I navigate to "Reports" in current page administration
+    And I click on "Annotate report" "link"
+    Then the "#region-main" "css_element" should meet accessibility standards with "wcag143, wcag22aa" extra tests
+    And I click on "Wrong highlights" "link"
+    And the "#region-main" "css_element" should meet accessibility standards with "wcag143, wcag22aa" extra tests

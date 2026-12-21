@@ -25,7 +25,7 @@
  */
 
 import Surface from 'qtype_annotate/surface';
-import {button, el, resizers, select, shorten} from 'qtype_annotate/dom';
+import {QUOTE, button, el, resizers, select, shorten} from 'qtype_annotate/dom';
 
 /** Language strings used by the script. */
 export const STRINGS = ['anchored', 'chooseatag', 'done', 'endearlier', 'endlater', 'highlightadded', 'highlightcount',
@@ -105,7 +105,7 @@ export class Highlighter {
     announceRange(start, end) {
         const item = this.items[this.itemAt(end)];
         const position = this.strings.unitselected
-            .replace('{$a->text}', () => shorten(this.surface.text(start, end)))
+            .replace('{$a->text}', () => shorten(this.surface.text(start, end, QUOTE)))
             .replace('{$a->start}', start + 1)
             .replace('{$a->end}', end + 1)
             .replace('{$a->total}', this.surface.units.length);
@@ -183,7 +183,7 @@ export class Highlighter {
         this.commit(items);
         const [from, to] = touched[0];
         const item = this.items[this.itemAt(from)];
-        this.announce(`${shorten(this.surface.text(from, to))}: ${item ? this.label(item.t) || this.strings.highlightadded
+        this.announce(`${shorten(this.surface.text(from, to, QUOTE))}: ${item ? this.label(item.t) || this.strings.highlightadded
             : this.strings.highlightremoved}`);
     }
 
@@ -202,7 +202,7 @@ export class Highlighter {
             return;
         }
         this.commit(items);
-        this.announce(`${this.strings.highlightadded} ${shorten(this.surface.text(s, e))} ${this.label(t)}`);
+        this.announce(`${this.strings.highlightadded} ${shorten(this.surface.text(s, e, QUOTE))} ${this.label(t)}`);
         if (this.usefixes) {
             this.open(this.itemAt(s));
         }
@@ -262,7 +262,7 @@ export class Highlighter {
             return;
         }
         this.change(index, {s, e});
-        this.announce(shorten(this.surface.text(s, e)));
+        this.announce(shorten(this.surface.text(s, e, QUOTE)));
     }
 
     /**
@@ -366,7 +366,7 @@ export class Highlighter {
         const focused = this.focusKey();
         const rows = this.items.map((item, index) => {
             const row = el('li', {'class': 'qtann-entry', 'data-row': index}, [
-                el('code', {'class': 'qtann-quote', text: shorten(this.surface.text(item.s, item.e))}),
+                el('code', {'class': 'qtann-quote', text: shorten(this.surface.text(item.s, item.e, QUOTE))}),
             ]);
             if (this.tags.length) {
                 row.append(this.tagSelect(item, index));

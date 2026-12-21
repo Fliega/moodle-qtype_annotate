@@ -1,5 +1,11 @@
 # Upgrading
 
+## 1.0.0-rc1
+
+No manual steps. The database tables do not change since 0.1.0, and attempts made with any earlier release keep their
+marks. For developers: `text_view::render()` takes a second argument for the compact read-only form, which has no
+selectable units, and `Surface.text()` takes a limit for short quotes of long ranges.
+
 ## 0.5.0
 
 No manual steps. The database tables do not change. The app picks up the question type the next time it loads the

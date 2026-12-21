@@ -234,6 +234,21 @@
 }
 
 /* Controls. */
+/* Grey outline buttons: text that keeps 4.5:1 on Moodle's tinted question background, and no colour fade. */
+.qtann .btn-outline-secondary {
+    transition: none;
+}
+
+.qtann .btn-outline-secondary:not(:hover, :focus-visible, :active, .active) {
+    color: var(--bs-body-color, #1d2125);
+}
+
+.qtann .btn-outline-secondary.active {
+    color: var(--bs-body-bg, #fff);
+    background-color: var(--bs-emphasis-color, #1d2125);
+    border-color: var(--bs-emphasis-color, #1d2125);
+}
+
 .qtann-tag {
     color: var(--bs-body-color, inherit);
     border: 1px solid var(--bs-border-color, currentcolor);

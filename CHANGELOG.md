@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-rc1
+
+Release candidate for 1.0.0. The stable release follows once it has been checked on real phones and with screen readers.
+
+- Long texts are much quicker to work with. On a 20,000 character text that snaps to characters, adding, tagging,
+  undoing and filtering now take under 35 ms each, even with 200 highlights, instead of up to a third of a second.
+- The review page and the heat maps of the report are about eight times smaller for long texts.
+- Grey buttons inside a question now meet the 4.5:1 contrast minimum on Moodle's tinted question background.
+- Upgrading from 0.1.0 and later keeps every answer and mark.
+
 ## 0.5.0
 
 - Students can answer and review in the Moodle app, also in offline attempts. Tap the first and the last word, choose

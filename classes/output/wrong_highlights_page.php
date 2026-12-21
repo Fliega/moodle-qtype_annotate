@@ -186,7 +186,7 @@ final class wrong_highlights_page implements \core\output\renderable, \core\outp
             'version' => count($versions[$map->entryid]) > 1 ? $map->version : 0,
             'variant' => $this->report->variants($map->questionid) > 1 ? $map->variant : 0,
             'answers' => $map->answers,
-            'text' => (new text_view($map->document, $map->language))->render($marks),
+            'text' => (new text_view($map->document, $map->language))->render($marks, true),
         ];
     }
 }
