@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+
+First stable release. Same code as 1.0.0-rc1, now checked on real iOS and Android phones, with VoiceOver and NVDA, and
+in the Moodle app, including offline attempts that sync and are then finished in the browser.
+
 ## 1.0.0-rc1
 
 Release candidate for 1.0.0. The stable release follows once it has been checked on real phones and with screen readers.

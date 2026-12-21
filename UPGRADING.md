@@ -1,5 +1,9 @@
 # Upgrading
 
+## 1.0.0
+
+No manual steps and no changes since 1.0.0-rc1.
+
 ## 1.0.0-rc1
 
 No manual steps. The database tables do not change since 0.1.0, and attempts made with any earlier release keep their

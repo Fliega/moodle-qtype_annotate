@@ -89,6 +89,8 @@ marked, most often first, with the tags they chose. A heat map of each text shad
 shaded part also shows the number of answers, so the colour is never needed to read it. Places in a random variant are
 counted for that variant only.
 
+![Places a class highlighted by mistake](docs/screenshots/report-wrong.png)
+
 **Download CSV** saves the current tab for the chosen quiz and group. Neither the page nor the download names any
 student, and cells that a spreadsheet could run as a formula start with an apostrophe.
 
@@ -147,6 +149,8 @@ last word, choose a tag, write a correction, undo and redo. The app shows the sa
 the same answer, so an attempt started in one can be finished in the other. Grading stays on the server. The site
 needs mobile services enabled; nothing else is to be set up.
 
+![Tagging a flaw on a phone](docs/screenshots/app.png)
+
 ## Limitations
 
 - In the app, editing questions, the report and keyboard shortcuts are browser only.
@@ -160,7 +164,8 @@ needs mobile services enabled; nothing else is to be set up.
 
 ## Roadmap
 
-- Stable 1.0.0 after checks on real phones and tablets, with VoiceOver and NVDA, and in the Moodle app
+1.0.0 covers everything that was planned. Ideas and requests are welcome in the
+[issue tracker](https://github.com/Fliega/moodle-qtype_annotate/issues).
 
 ## Support
 
