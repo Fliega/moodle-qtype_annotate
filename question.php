@@ -290,6 +290,17 @@ class qtype_annotate_question extends question_graded_automatically {
     }
 
     /**
+     * Response for test generators, which pass the submitted JSON because a summary has no positions.
+     *
+     * @param string $summary Submitted JSON.
+     * @return array
+     */
+    #[\Override]
+    public function un_summarise_response(string $summary) {
+        return ['answer' => $summary];
+    }
+
+    /**
      * Describes a highlight in plain text.
      *
      * @param highlight $highlight Highlight.

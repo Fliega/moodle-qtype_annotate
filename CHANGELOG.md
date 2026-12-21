@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- New course report, **Missed flaws**: the flaws of a quiz, most often missed first, for everybody or one group.
+
 ## 0.1.0
 
 First beta release.

@@ -27,6 +27,7 @@ partial credit and shows exactly what was right, wrong and missed.
 - Your own tags with colours and line patterns, and tag presets to reuse in a course.
 - Alternative groups, when either of two places is a right answer.
 - Random variants: `{first | second}` becomes one of its alternatives in each attempt.
+- A report of the flaws a class missed most often in a quiz.
 
 ![Review of an attempt](docs/screenshots/review.png)
 
@@ -44,6 +45,18 @@ partial credit and shows exactly what was right, wrong and missed.
 
 Wrong highlights can cost a fixed deduction, a rising one with the first free, or nothing. A minimum overlap stops
 students from simply highlighting everything. All grading happens on the server.
+
+## Report: missed flaws
+
+Open a course and go to **Reports > Missed flaws**. The link appears once a quiz has finished answers to Annotate
+questions, which can take up to five minutes. Pick a quiz, and a group if the quiz uses groups. The table lists every
+flaw, most often missed first, with the share of answers that missed it, got it partly right or found it.
+
+- Only the last finished attempt of each student counts. Teacher previews and blank answers do not.
+- A flaw inside a random variant counts only for students who saw that variant.
+- If a question was changed between attempts, each version is listed separately.
+
+![The flaws a class missed most often](docs/screenshots/report.png)
 
 ## Requirements
 
@@ -75,6 +88,8 @@ Under **Site administration > Plugins > Question types > Annotate**:
 | --- | --- | --- |
 | `qtype/annotate:managetagsets` | Saving and deleting tag presets | Editing teacher, manager |
 
+Anyone who may see the reports of a quiz (`mod/quiz:viewreports`) can open the missed flaws report for it.
+
 The editing form uses three web services: `qtype_annotate_parse_markup`, `qtype_annotate_save_tagset` and
 `qtype_annotate_delete_tagset`.
 
@@ -94,13 +109,13 @@ colour, and review states carry a symbol and a word. Light and dark themes are s
 
 - The Moodle app is not supported. Students need a browser.
 - Answering needs JavaScript.
+- The missed flaws report covers quizzes only, one at a time.
 - Syntax colours are a light reading aid, not a full parser. They never affect grading.
 - Very long texts are slower to work with when highlights snap to characters. Prefer words or lines there.
 
 ## Roadmap
 
 - Moodle app support
-- A report of the flaws a class missed most often
 - Importing flaws from a file
 
 ## Support
