@@ -59,13 +59,13 @@ const point = (root, number, scroll) => {
 /**
  * Starts the review of one question.
  *
- * @param {String} id Id of the review element.
+ * @param {HTMLElement} root Review element.
  */
-export const init = id => {
-    const root = document.getElementById(id);
-    if (!root) {
+export const start = root => {
+    if (!root || root.dataset.ready) {
         return;
     }
+    root.dataset.ready = '1';
     const numberOf = event => {
         const unit = event.target.closest('[data-mark]');
         return unit ? unit.dataset.mark : '';
@@ -80,3 +80,10 @@ export const init = id => {
     });
     root.addEventListener('mouseover', event => point(root, numberOf(event), false));
 };
+
+/**
+ * Starts the review of one question by the id of its element.
+ *
+ * @param {String} id Id of the review element.
+ */
+export const init = id => start(document.getElementById(id));

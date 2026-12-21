@@ -1,5 +1,12 @@
 # Upgrading
 
+## 0.5.0
+
+No manual steps. The database tables do not change. The app picks up the question type the next time it loads the
+site. For developers: the highlighter now lives in `qtype_annotate/highlighter` and is shared with the app, where
+`\qtype_annotate\local\app_script` turns it into a plain script. Modules shared this way import only each other and
+must not mix a default export with named exports.
+
 ## 0.4.0
 
 No manual steps. The database tables do not change. The course report link is renamed from **Missed flaws** to

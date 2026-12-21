@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Students can answer and review in the Moodle app, also in offline attempts. Tap the first and the last word, choose
+  a tag, propose a correction, undo and redo, as in the browser. The answer format does not change.
+
 ## 0.4.0
 
 - The course report is now called **Annotate report** and has a second tab, **Wrong highlights**: the decoys students

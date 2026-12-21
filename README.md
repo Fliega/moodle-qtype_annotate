@@ -139,9 +139,16 @@ colour, and review states carry a symbol and a word. Light and dark themes are s
 
 ![Review of an attempt in the dark theme](docs/screenshots/review-dark.png)
 
+## Moodle app
+
+Students can answer and review in the official Moodle app, online and in offline quiz attempts: tap the first and the
+last word, choose a tag, write a correction, undo and redo. The app shows the same question as the browser and stores
+the same answer, so an attempt started in one can be finished in the other. Grading stays on the server. The site
+needs mobile services enabled; nothing else is to be set up.
+
 ## Limitations
 
-- The Moodle app is not supported. Students need a browser.
+- In the app, editing questions, the report and keyboard shortcuts are browser only.
 - Answering needs JavaScript.
 - The report covers quizzes only, one at a time. The page lists up to 50 wrong places and 10 heat maps; the download
   has every place.
@@ -150,7 +157,7 @@ colour, and review states carry a symbol and a word. Light and dark themes are s
 
 ## Roadmap
 
-- Moodle app support
+- Checks on real phones and tablets with screen readers, and faster work on very long texts
 
 ## Support
 
