@@ -88,6 +88,8 @@ questions, as user preferences that Moodle's privacy tools can export.
 Everything works with the keyboard, and changes are announced to screen readers. Tags differ by line pattern as well as
 colour, and review states carry a symbol and a word. Light and dark themes are supported.
 
+![Review of an attempt in the dark theme](docs/screenshots/review-dark.png)
+
 ## Limitations
 
 - The Moodle app is not supported. Students need a browser.
