@@ -376,3 +376,38 @@
     gap: 0.4rem;
     align-items: center;
 }
+
+/* Report of missed flaws. */
+.qtann-reportfilter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    margin-block: 0.75rem;
+}
+
+.qtann-report code {
+    color: inherit;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.qtann-reportnote {
+    font-size: 0.875em;
+    font-weight: 400;
+    color: var(--bs-secondary-color, inherit);
+}
+
+.qtann-meter {
+    min-width: 8rem;
+    height: 0.4rem;
+    margin-top: 0.35rem;
+    overflow: hidden;
+    background-color: var(--bs-secondary-bg, #e9ecef);
+    border-radius: 0.2rem;
+}
+
+.qtann-meter > div {
+    height: 100%;
+    background-color: var(--bs-danger, #ca3120);
+}
