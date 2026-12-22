@@ -238,10 +238,10 @@ class qtype_annotate_renderer extends qtype_renderer {
         $this->page->requires->js_call_amd('qtype_annotate/review', 'init', [$id]);
         return $this->render_from_template('qtype_annotate/review', [
             'id' => $id,
-            'overlay' => $view->render($overlay),
+            'overlay' => $view->render($overlay, true),
             'sidebyside' => $showall,
-            'student' => $showall ? $view->render($student) : '',
-            'model' => $showall ? $view->render($this->model_marks($question, $tags)) : '',
+            'student' => $showall ? $view->render($student, true) : '',
+            'model' => $showall ? $view->render($this->model_marks($question, $tags), true) : '',
             'judged' => $judge,
             'entries' => $entries,
             'hasentries' => (bool)$entries,

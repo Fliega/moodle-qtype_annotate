@@ -1,8 +1,8 @@
 @qtype @qtype_annotate
-Feature: See which flaws a class missed most often
+Feature: See which flaws a class missed and what it highlighted by mistake
   In order to know what to teach again
   As a teacher
-  I need a report of the flaws students missed in a quiz
+  I need a report of the flaws students missed and the places they marked wrongly in a quiz
 
   Background:
     Given the following "users" exist:
@@ -42,13 +42,13 @@ Feature: See which flaws a class missed most often
       | slot | response                                    |
       | 1    | [{"s":7,"e":8,"t":1},{"s":10,"e":12,"t":2}] |
     And user "student2" has attempted "Quiz 1" with responses:
-      | slot | response              |
-      | 1    | [{"s":7,"e":8,"t":1}] |
+      | slot | response                                    |
+      | 1    | [{"s":7,"e":8,"t":1},{"s":14,"e":14,"t":2}] |
 
   Scenario: A teacher sees the flaws in order and filters by group
     When I am on the "C1" "Course" page logged in as "teacher"
     And I navigate to "Reports" in current page administration
-    And I click on "Missed flaws" "link"
+    And I click on "Annotate report" "link"
     Then I should see "Answers analysed: 2."
     And "DELETE FROM logs" "table_row" should appear before "$user_id" "table_row"
     And I should see "50%" in the "DELETE FROM logs" "table_row"
@@ -62,5 +62,26 @@ Feature: See which flaws a class missed most often
   Scenario: A tutor outside every group sees no results of separate groups
     When I am on the "C1" "Course" page logged in as "tutor"
     And I navigate to "Reports" in current page administration
-    And I click on "Missed flaws" "link"
+    And I click on "Annotate report" "link"
     Then I should not see "DELETE FROM logs"
+
+  Scenario: A teacher sees the decoys students fell for and can download them
+    When I am on the "C1" "Course" page logged in as "teacher"
+    And I navigate to "Reports" in current page administration
+    And I click on "Annotate report" "link"
+    And I click on "Wrong highlights" "link"
+    Then I should see "Decoys that were highlighted"
+    And I should see "50%" in the "COMMIT" "table_row"
+    And I should see "Logic" in the "COMMIT" "table_row"
+    And I should see "Where students highlighted by mistake"
+    And "Download CSV" "button" should exist
+    And I should not see "Bob"
+
+  @javascript @accessibility
+  Scenario: Both views of the report meet accessibility standards
+    When I am on the "C1" "Course" page logged in as "teacher"
+    And I navigate to "Reports" in current page administration
+    And I click on "Annotate report" "link"
+    Then the "#region-main" "css_element" should meet accessibility standards with "wcag143, wcag22aa" extra tests
+    And I click on "Wrong highlights" "link"
+    And the "#region-main" "css_element" should meet accessibility standards with "wcag143, wcag22aa" extra tests

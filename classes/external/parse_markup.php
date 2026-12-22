@@ -32,7 +32,6 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use qtype_annotate\local\authoring;
-use qtype_annotate\local\options;
 
 /**
  * Turns quick-tag markup into clean text and spans, keeping spans that were marked before.
@@ -68,9 +67,7 @@ class parse_markup extends external_api {
     public static function execute(int $contextid, string $source, string $spans = '[]'): array {
         $params = self::validate_parameters(self::execute_parameters(), compact('contextid', 'source', 'spans'));
         helper::author_context($params['contextid']);
-        if (\core_text::strlen($params['source']) > 3 * options::max_source()) {
-            throw new \moodle_exception('error_sourcelong', 'qtype_annotate', '', options::max_source());
-        }
+        helper::check_length($params['source']);
         $result = authoring::parse_markup($params['source'], json_decode($params['spans'], true));
         return ['source' => $result['source'], 'spans' => json_encode($result['spans'], JSON_UNESCAPED_UNICODE)];
     }

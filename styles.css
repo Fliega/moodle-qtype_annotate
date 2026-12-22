@@ -234,6 +234,21 @@
 }
 
 /* Controls. */
+/* Grey outline buttons: text that keeps 4.5:1 on Moodle's tinted question background, and no colour fade. */
+.qtann .btn-outline-secondary {
+    transition: none;
+}
+
+.qtann .btn-outline-secondary:not(:hover, :focus-visible, :active, .active) {
+    color: var(--bs-body-color, #1d2125);
+}
+
+.qtann .btn-outline-secondary.active {
+    color: var(--bs-body-bg, #fff);
+    background-color: var(--bs-emphasis-color, #1d2125);
+    border-color: var(--bs-emphasis-color, #1d2125);
+}
+
 .qtann-tag {
     color: var(--bs-body-color, inherit);
     border: 1px solid var(--bs-border-color, currentcolor);
@@ -271,6 +286,12 @@
 .qtann-keys {
     margin-block: 0.5rem;
     font-size: 0.875em;
+}
+
+/* Keep the toggle at least 24px tall (WCAG 2.2 target size) at the smaller font size. */
+.qtann-keys > summary {
+    min-height: 1.5rem;
+    padding-block: 0.125rem;
 }
 
 .qtann-entries {
@@ -371,6 +392,21 @@
     margin-block: 0.25rem;
 }
 
+.qtann-file {
+    width: auto;
+    max-width: 100%;
+}
+
+.qtann-import {
+    max-height: 24rem;
+    overflow: auto;
+}
+
+.qtann-import code {
+    color: inherit;
+    overflow-wrap: break-word;
+}
+
 .qtann-check {
     display: flex;
     gap: 0.4rem;
@@ -410,4 +446,107 @@
 .qtann-meter > div {
     height: 100%;
     background-color: var(--bs-danger, #ca3120);
+}
+
+/* Heat map of wrong highlights: the shade grows with the count, and the count is always shown as a badge. */
+.qtann-heatmap .qtann-on {
+    --qtann-line: var(--bs-danger, #ca3120);
+}
+
+.qtann-heatmap .qtann-is-heat1 {
+    background-color: color-mix(in srgb, var(--qtann-line) 12%, transparent);
+    border-bottom-style: dotted;
+}
+
+.qtann-heatmap .qtann-is-heat2 {
+    background-color: color-mix(in srgb, var(--qtann-line) 24%, transparent);
+    border-bottom-style: dashed;
+}
+
+.qtann-heatmap .qtann-is-heat3 {
+    background-color: color-mix(in srgb, var(--qtann-line) 38%, transparent);
+}
+
+.qtann-heatmap .qtann-is-heat4 {
+    background-color: color-mix(in srgb, var(--qtann-line) 55%, transparent);
+    border-bottom-width: 4px;
+    border-bottom-style: double;
+}
+
+/* Moodle app: the app has Ionic instead of Bootstrap, so map the tokens and style the few controls used. */
+.qtann-app {
+    --bs-body-bg: var(--ion-background-color, canvas);
+    --bs-body-color: var(--ion-text-color, canvastext);
+    --bs-border-color: var(--ion-color-step-250, var(--gray-300, graytext));
+    --bs-secondary-bg: var(--ion-color-step-100, var(--ion-background-color, canvas));
+    --bs-secondary-color: var(--ion-color-medium, graytext);
+    --bs-primary: var(--ion-color-primary, linktext);
+    --bs-danger: var(--ion-color-danger, linktext);
+    --bs-success: var(--ion-color-success, linktext);
+    --bs-warning: var(--ion-color-warning, linktext);
+    --bs-info: var(--ion-color-secondary, linktext);
+}
+
+.qtann-app .qtann .btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    font: inherit;
+    color: var(--bs-body-color);
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+}
+
+.qtann-app .qtann .btn:disabled {
+    opacity: 0.5;
+}
+
+.qtann-app .qtann .btn-primary,
+.qtann-app .qtann .btn.active {
+    color: var(--ion-color-primary-contrast, canvas);
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.qtann-app .qtann .btn-outline-danger {
+    color: var(--bs-danger);
+    border-color: var(--bs-danger);
+}
+
+.qtann-app .qtann .btn-group {
+    display: inline-flex;
+}
+
+.qtann-app .qtann .form-control,
+.qtann-app .qtann .form-select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    font: inherit;
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.375rem;
+}
+
+.qtann-app .qtann-keys,
+.qtann-app .qtann .qtann-key {
+    display: none;
+}
+
+.qtann-app .accesshide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.qtann-app .qtann-text {
+    max-height: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
 }

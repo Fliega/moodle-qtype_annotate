@@ -131,7 +131,7 @@ final class authoring {
      * @param mixed $rows Decoded rows.
      * @return array[]
      */
-    private static function clean_rows(mixed $rows): array {
+    public static function clean_rows(mixed $rows): array {
         return array_values(array_filter(
             is_array($rows) ? $rows : [],
             fn($row): bool => is_array($row) && is_int($row['from'] ?? null) && is_int($row['to'] ?? null)

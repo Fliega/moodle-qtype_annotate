@@ -26,12 +26,26 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'qtype_annotate_check_import' => [
+        'classname' => 'qtype_annotate\external\check_import',
+        'description' => 'Matches a file with flaws with a source text, without storing anything.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'moodle/question:add',
+    ],
     'qtype_annotate_delete_tagset' => [
         'classname' => 'qtype_annotate\external\delete_tagset',
         'description' => 'Deletes a tag preset.',
         'type' => 'write',
         'ajax' => true,
         'capabilities' => 'qtype/annotate:managetagsets',
+    ],
+    'qtype_annotate_export_flaws' => [
+        'classname' => 'qtype_annotate\external\export_flaws',
+        'description' => 'Writes marked spans to a CSV or JSON file.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'moodle/question:add',
     ],
     'qtype_annotate_parse_markup' => [
         'classname' => 'qtype_annotate\external\parse_markup',

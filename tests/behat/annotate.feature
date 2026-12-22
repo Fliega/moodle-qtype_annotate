@@ -114,6 +114,30 @@ Feature: Find flaws in a text by highlighting them
     And I should see "Flaws: 2, decoys: 0"
     And "2" words should be highlighted in the annotate text
 
+  @javascript
+  Scenario: Import flaws from a file after a preview
+    When I am on the "Query review" "core_question > edit" page logged in as teacher
+    And I should see "Flaws: 2, decoys: 1"
+    And I choose the annotate file "flaws.csv"
+    Then I should see "Ready to add: 2 of 5."
+    And I should see "Found 2 times." in the "FROM" "table_row"
+    And I should see "Not found" in the "missing" "table_row"
+    And I should see "Already marked" in the "$user_id" "table_row"
+    And I should see "Overlaps another marked range." in the "logs" "table_row"
+    And I should see "Flaws: 2, decoys: 1"
+    And I press "Cancel"
+    And I should not see "Ready to add"
+    And I choose the annotate file "latin1.csv"
+    And I should see "The file is not saved as UTF-8 text."
+    And I choose the annotate file "flaws.csv"
+    And I press "Add to the question"
+    And I should see "Flaws: 4, decoys: 1"
+    And I should not see "Ready to add"
+    And I set the field "Question name" to "Imported"
+    And I press "id_submitbutton"
+    And I am on the "Imported" "core_question > edit" page
+    And I should see "Flaws: 4, decoys: 1"
+
   Scenario: Saving without a source text is refused
     When I am on the "Query review" "core_question > edit" page logged in as teacher
     And I set the field "Source text" to ""

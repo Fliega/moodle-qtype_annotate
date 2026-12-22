@@ -65,11 +65,18 @@ final class text_view {
     /**
      * Renders the text.
      *
+     * The compact form is for text that is only read: it joins the characters that look the same, so a long text
+     * with many highlights stays small. It has no units to select and keeps only the numbers of the marks.
+     *
      * @param mark[] $marks Ranges to mark; the first one wins where they overlap.
+     * @param bool $compact Whether to join neighbouring units that look the same.
      * @return string HTML.
      */
-    public function render(array $marks = []): string {
+    public function render(array $marks = [], bool $compact = false): string {
         $this->cursor = 0;
+        if ($compact) {
+            return $this->lines($this->runs($marks, $this->owners($marks)));
+        }
         $owner = $this->owners($marks);
         $lines = [''];
         $position = 0;
@@ -86,12 +93,99 @@ final class text_view {
             $position = $unit['start'] + $unit['length'];
         }
         $this->add_gap($lines, $position, \core_text::strlen($this->document->text), -1, null);
+        return $this->lines($lines);
+    }
+
+    /**
+     * Wraps lines with their numbers.
+     *
+     * @param string[] $lines HTML of each line.
+     * @return string HTML.
+     */
+    private function lines(array $lines): string {
         $output = '';
         foreach ($lines as $number => $line) {
             $gutter = html_writer::span('', 'qtann-gutter', ['aria-hidden' => 'true', 'data-n' => $number + 1]);
             $output .= html_writer::div($gutter . html_writer::span($line, 'qtann-code'), 'qtann-line');
         }
         return $output;
+    }
+
+    /**
+     * Builds the lines of the compact form.
+     *
+     * @param mark[] $marks Marks.
+     * @param int[] $owner Mark index by unit.
+     * @return string[] HTML of each line.
+     */
+    private function runs(array $marks, array $owner): array {
+        // Pieces of text that look the same: start, end, and the mark index or null.
+        $runs = [];
+        $position = 0;
+        foreach ($this->document->units() as $index => $unit) {
+            $joined = isset($owner[$index - 1]) && $owner[$index - 1] === ($owner[$index] ?? null);
+            $this->extend($runs, $position, $unit['start'], $joined ? $owner[$index] : null);
+            $position = $unit['start'] + $unit['length'];
+            $this->extend($runs, $unit['start'], $position, $owner[$index] ?? null);
+        }
+        $this->extend($runs, $position, \core_text::strlen($this->document->text), null);
+        $lines = [''];
+        foreach ($runs as [$from, $to, $owned]) {
+            $pieces = explode("\n", \core_text::substr($this->document->text, $from, $to - $from));
+            $mark = $owned === null ? null : $marks[$owned];
+            foreach ($pieces as $number => $piece) {
+                if ($number > 0) {
+                    $lines[] = '';
+                    $from++;
+                }
+                $html = $this->colour($from, $piece);
+                if ($mark && $piece !== '') {
+                    $last = $number === count($pieces) - 1;
+                    $html = $this->run($html, $mark, $number === 0, $last);
+                }
+                $lines[count($lines) - 1] .= $html;
+                $from += \core_text::strlen($piece);
+            }
+        }
+        return $lines;
+    }
+
+    /**
+     * Adds a piece of text to the runs, joining it to the last run when it looks the same.
+     *
+     * @param array[] $runs Runs so far.
+     * @param int $from First character.
+     * @param int $to Character after the last one.
+     * @param int|null $owned Index of the mark on the piece.
+     */
+    private function extend(array &$runs, int $from, int $to, ?int $owned): void {
+        if ($to <= $from) {
+            return;
+        }
+        $last = count($runs) - 1;
+        if ($last >= 0 && $runs[$last][2] === $owned && $runs[$last][1] === $from) {
+            $runs[$last][1] = $to;
+        } else {
+            $runs[] = [$from, $to, $owned];
+        }
+    }
+
+    /**
+     * Wraps a marked piece of a line.
+     *
+     * @param string $html Coloured text.
+     * @param mark $mark Mark.
+     * @param bool $first Whether the mark starts here.
+     * @param bool $last Whether the mark ends here.
+     * @return string HTML.
+     */
+    private function run(string $html, mark $mark, bool $first, bool $last): string {
+        $attributes = ['style' => $mark->style(), 'data-mark' => $mark->reference];
+        if ($last && $mark->badge !== '') {
+            $attributes['data-badge'] = $mark->badge;
+        }
+        $classes = 'qtann-u ' . $mark->classes() . ($first ? ' qtann-first' : '') . ($last ? ' qtann-last' : '');
+        return html_writer::span($html, $classes, $attributes);
     }
 
     /**

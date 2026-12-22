@@ -79,7 +79,9 @@ export default class Surface {
             const index = Number(gap.dataset.g);
             this.gaps.set(index, [...(this.gaps.get(index) || []), gap]);
         });
-        this.painted = [];
+        this.lines = this.units.map(unit => unit.closest('.qtann-line'));
+        this.painted = new Map();
+        this.previewed = new Set();
         this.cursor = Math.min(this.cursor, Math.max(0, this.units.length - 1));
         this.anchor = null;
         this.tapped = null;
@@ -88,45 +90,59 @@ export default class Surface {
     /**
      * Shows marks on the text.
      *
+     * Only elements whose look changed are touched, so long texts stay quick.
+     *
      * @param {Object[]} marks Objects with start, end, classes, and optionally color and badge. Later ones win.
      */
     paint(marks) {
-        this.painted.forEach(element => {
-            element.classList.remove(...PAINTED);
-            element.style.removeProperty('--qtann-tag');
-            delete element.dataset.badge;
-        });
-        this.painted = [];
+        const looks = new Map();
         marks.forEach(mark => {
+            const color = mark.color || '';
+            const plain = {classes: mark.classes, color, badge: ''};
             for (let i = mark.start; i <= mark.end && i < this.units.length; i++) {
-                this.dress(this.units[i], mark);
-                this.units[i].classList.toggle('qtann-first', i === mark.start);
-                this.units[i].classList.toggle('qtann-last', i === mark.end);
+                const ends = [...(i === mark.start ? ['qtann-first'] : []), ...(i === mark.end ? ['qtann-last'] : [])];
+                looks.set(this.units[i], {classes: [...mark.classes, ...ends], color,
+                    badge: i === mark.end ? mark.badge || '' : ''});
                 if (i < mark.end) {
-                    (this.gaps.get(i) || []).forEach(gap => this.dress(gap, mark));
-                } else if (mark.badge) {
-                    this.units[i].dataset.badge = mark.badge;
+                    (this.gaps.get(i) || []).forEach(gap => looks.set(gap, plain));
                 }
             }
         });
+        this.painted.forEach((look, element) => {
+            if (!looks.has(element)) {
+                this.dress(element, null);
+            }
+        });
+        looks.forEach((look, element) => {
+            const old = this.painted.get(element);
+            if (!old || old.color !== look.color || old.badge !== look.badge || old.classes.join() !== look.classes.join()) {
+                this.dress(element, look);
+            }
+        });
+        this.painted = looks;
     }
 
     /**
-     * Applies the look of a mark to one element.
+     * Applies a look to one element.
      *
      * @param {HTMLElement} element Unit or gap.
-     * @param {Object} mark Mark.
+     * @param {Object|null} look Classes, color and badge, or null for none.
      */
-    dress(element, mark) {
+    dress(element, look) {
         element.classList.remove(...PAINTED);
-        element.classList.add(...mark.classes);
-        delete element.dataset.badge;
-        if (mark.color) {
-            element.style.setProperty('--qtann-tag', mark.color);
+        if (look) {
+            element.classList.add(...look.classes);
+        }
+        if (look && look.badge) {
+            element.dataset.badge = look.badge;
+        } else {
+            delete element.dataset.badge;
+        }
+        if (look && look.color) {
+            element.style.setProperty('--qtann-tag', look.color);
         } else {
             element.style.removeProperty('--qtann-tag');
         }
-        this.painted.push(element);
     }
 
     /**
@@ -134,12 +150,16 @@ export default class Surface {
      *
      * @param {Number} start First unit.
      * @param {Number} end Last unit.
+     * @param {Number} limit Stop after this many units that are not blank, for short quotes of long ranges.
      * @returns {String}
      */
-    text(start, end) {
+    text(start, end, limit = Infinity) {
         let text = '';
-        for (let i = start; i <= end && i < this.units.length; i++) {
-            text += this.units[i].textContent;
+        let filled = 0;
+        for (let i = start; i <= end && i < this.units.length && filled < limit; i++) {
+            const content = this.units[i].textContent;
+            text += content;
+            filled += content.trim() ? 1 : 0;
             if (i < end) {
                 const gaps = this.gaps.get(i) || [];
                 const newline = this.lineOf(i) !== this.lineOf(i + 1);
@@ -156,7 +176,7 @@ export default class Surface {
      * @returns {HTMLElement|null}
      */
     lineOf(index) {
-        return this.units[index] ? this.units[index].closest('.qtann-line') : null;
+        return this.lines[index] || null;
     }
 
     /**
@@ -280,16 +300,27 @@ export default class Surface {
      * @param {Number|null} b Other end.
      */
     preview(a = null, b = null) {
-        (this.previewed || []).forEach(element => element.classList.remove('qtann-preview'));
-        this.previewed = [];
-        if (a === null) {
-            return;
+        const next = new Set();
+        if (a !== null) {
+            const [start, end] = ordered(a, b);
+            for (let i = start; i <= end && i < this.units.length; i++) {
+                next.add(this.units[i]);
+                if (i < end) {
+                    (this.gaps.get(i) || []).forEach(gap => next.add(gap));
+                }
+            }
         }
-        const [start, end] = ordered(a, b);
-        for (let i = start; i <= end; i++) {
-            this.previewed.push(this.units[i], ...(i < end ? this.gaps.get(i) || [] : []));
-        }
-        this.previewed.forEach(element => element.classList.add('qtann-preview'));
+        this.previewed.forEach(element => {
+            if (!next.has(element)) {
+                element.classList.remove('qtann-preview');
+            }
+        });
+        next.forEach(element => {
+            if (!this.previewed.has(element)) {
+                element.classList.add('qtann-preview');
+            }
+        });
+        this.previewed = next;
     }
 
     /**

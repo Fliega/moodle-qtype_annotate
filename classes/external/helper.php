@@ -32,6 +32,8 @@ use core_external\external_api;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use qtype_annotate\local\document;
+use qtype_annotate\local\options;
 
 /**
  * Access check and structures used by several web services.
@@ -57,6 +59,31 @@ final class helper {
             throw new \required_capability_exception($context, $capabilities[0], 'nopermissions', '');
         }
         return $context;
+    }
+
+    /**
+     * Refuses texts that are far too long. Markup may take more room than the clean text.
+     *
+     * @param string $source Source text.
+     * @throws \moodle_exception When the text is too long.
+     */
+    public static function check_length(string $source): void {
+        if (\core_text::strlen($source) > 3 * options::max_source()) {
+            throw new \moodle_exception('error_sourcelong', 'qtype_annotate', '', options::max_source());
+        }
+    }
+
+    /**
+     * Splits a source text into units.
+     *
+     * @param string $source Source text.
+     * @param string $granularity Granularity mode.
+     * @return document
+     * @throws \moodle_exception When the text is too long.
+     */
+    public static function document(string $source, string $granularity): document {
+        self::check_length($source);
+        return new document(document::normalise($source), options::pick(options::GRANULARITY, $granularity));
     }
 
     /**

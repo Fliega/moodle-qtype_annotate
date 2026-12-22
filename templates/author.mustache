@@ -26,6 +26,7 @@
     * builtin, saved - presets as JSON
     * colors, patterns - tag styles as JSON
     * maxtags - most tags in a question
+    * maxbytes - largest import file
 
     Example context (json):
     {
@@ -36,12 +37,13 @@
         "saved": "[]",
         "colors": "[\"#0072b2\"]",
         "patterns": "[\"solid\"]",
-        "maxtags": 20
+        "maxtags": 20,
+        "maxbytes": 524288
     }
 }}
 <div id="{{id}}" class="qtann qtann-author" data-contextid="{{contextid}}" data-canmanage="{{#canmanage}}1{{/canmanage}}"
      data-builtin="{{builtin}}" data-saved="{{saved}}" data-colors="{{colors}}" data-patterns="{{patterns}}"
-     data-maxtags="{{maxtags}}">
+     data-maxtags="{{maxtags}}" data-maxbytes="{{maxbytes}}">
     <noscript><p class="alert alert-info">{{#str}} authornoscript, qtype_annotate {{/str}}</p></noscript>
     <div class="qtann-next alert alert-info" data-region="next" role="status"></div>
     <div class="qtann-recipes" role="group" aria-label="{{#str}} recipes, qtype_annotate {{/str}}">
@@ -105,5 +107,21 @@
         </div>
         <div data-region="spans"></div>
     </div>
+    <fieldset class="qtann-transfer">
+        <legend class="h6">{{#str}} transfer, qtype_annotate {{/str}}</legend>
+        <div class="qtann-row">
+            <label for="{{id}}_file">{{#str}} import_file, qtype_annotate {{/str}}</label>
+            <input type="file" id="{{id}}_file" class="form-control form-control-sm qtann-file" data-region="file"
+                   accept=".csv,.json,.txt,text/csv,application/json" aria-describedby="{{id}}_filehint">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="exportcsv">
+                {{#str}} exportcsv, qtype_annotate {{/str}}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="exportjson">
+                {{#str}} exportjson, qtype_annotate {{/str}}
+            </button>
+        </div>
+        <p id="{{id}}_filehint" class="text-body-secondary small">{{#str}} import_file_hint, qtype_annotate {{/str}}</p>
+        <div data-region="import" tabindex="-1" hidden></div>
+    </fieldset>
     <div class="qtann-announcer" aria-live="polite" data-region="live"></div>
 </div>

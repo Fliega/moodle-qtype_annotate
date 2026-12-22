@@ -31,6 +31,7 @@ use qtype_annotate\local\document;
 use qtype_annotate\local\options;
 use qtype_annotate\local\palette;
 use qtype_annotate\local\tagset_manager;
+use qtype_annotate\local\transfer\flaw_file;
 
 /**
  * Form for writing annotate questions.
@@ -82,6 +83,7 @@ class qtype_annotate_edit_form extends question_edit_form {
             'colors' => json_encode(palette::COLORS),
             'patterns' => json_encode(palette::PATTERNS),
             'maxtags' => palette::MAX_TAGS,
+            'maxbytes' => flaw_file::MAX_BYTES,
         ]);
         $mform->addElement('static', 'annotationpanel', get_string('markflaws', 'qtype_annotate'), $panel);
         $mform->addElement('hidden', 'annotationdata', '', ['id' => 'id_annotationdata']);
