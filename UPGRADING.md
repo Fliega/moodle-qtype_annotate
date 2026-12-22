@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-No manual steps and no changes since 1.0.0-rc1.
+No manual steps. Only a style change since 1.0.0-rc1.
 
 ## 1.0.0-rc1
 

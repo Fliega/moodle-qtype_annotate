@@ -2,8 +2,10 @@
 
 ## 1.0.0
 
-First stable release. Same code as 1.0.0-rc1, now checked on real iOS and Android phones, with VoiceOver and NVDA, and
-in the Moodle app, including offline attempts that sync and are then finished in the browser.
+First stable release, checked on real iOS and Android phones, with VoiceOver and NVDA, and in the Moodle app,
+including offline attempts that sync and are then finished in the browser.
+
+- The keyboard help toggle under a question is now at least 24 pixels tall, so it is easier to tap.
 
 ## 1.0.0-rc1
 
