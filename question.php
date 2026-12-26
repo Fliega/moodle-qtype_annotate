@@ -373,6 +373,14 @@ class qtype_annotate_question extends question_graded_automatically {
         if (!$sametext || count($this->annotatetags) !== count($otherversion->annotatetags)) {
             return get_string('error_regrade', 'qtype_annotate');
         }
+        // Highlights hold the number of their tag, so a tag may be renamed but not moved.
+        $labels = array_column($this->annotatetags, 'label');
+        foreach (array_column($otherversion->annotatetags, 'label') as $index => $label) {
+            $found = array_search($label, $labels, true);
+            if ($found !== false && $found !== $index) {
+                return get_string('error_regrade', 'qtype_annotate');
+            }
+        }
         return null;
     }
 }

@@ -155,4 +155,14 @@ class behat_qtype_annotate extends behat_base {
         $next = $count + 1;
         $this->execute('behat_general::should_not_exist', ["($units)[$next]", 'xpath_element']);
     }
+
+    /**
+     * Ends the session of the person, as a timeout does, while the page stays open.
+     *
+     * @When /^the session behind the annotate form ends$/
+     */
+    public function the_session_ends(): void {
+        global $CFG;
+        $this->getSession()->setCookie('MoodleSession' . $CFG->sessioncookie, null);
+    }
 }

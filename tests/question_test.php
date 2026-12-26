@@ -151,5 +151,11 @@ final class question_test extends \advanced_testcase {
         $other = \qtype_annotate_test_helper::create('sql', ['gradingmethod' => 'f1']);
         $this->assertNull($question->validate_can_regrade_with_other_version($other));
         $this->assertNotNull($question->validate_can_regrade_with_other_version(\qtype_annotate_test_helper::create('lines')));
+
+        // Highlights hold tag numbers: a new name is fine, another order is not.
+        $other->annotatetags[1]['label'] = 'Safety';
+        $this->assertNull($question->validate_can_regrade_with_other_version($other));
+        $other->annotatetags = [1 => $question->annotatetags[2], 2 => $question->annotatetags[1]];
+        $this->assertNotNull($question->validate_can_regrade_with_other_version($other));
     }
 }

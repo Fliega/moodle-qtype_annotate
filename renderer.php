@@ -71,6 +71,20 @@ class qtype_annotate_renderer extends qtype_renderer {
         return $output;
     }
 
+    #[\Override]
+    public function clear_wrong(question_attempt $qa) {
+        $response = $qa->get_last_qt_data();
+        if (!$response) {
+            return '';
+        }
+        // The base class escapes twice, which breaks the JSON of the highlights.
+        return html_writer::empty_tag('input', [
+            'type' => 'hidden',
+            'name' => $qa->get_qt_field_name('answer'),
+            'value' => $qa->get_question()->clear_wrong_from_response($response)['answer'],
+        ]);
+    }
+
     /**
      * Whether the current hint reveals which highlights are right.
      *

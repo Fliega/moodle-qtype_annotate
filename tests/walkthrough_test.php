@@ -129,6 +129,26 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
     }
 
     /**
+     * "Try again" sends the right highlights back as readable JSON.
+     */
+    public function test_try_again_field_of_cleared_answer(): void {
+        $question = \qtype_annotate_test_helper::create('sql');
+        $question->hints = array_slice($question->hints, 1);
+        $answers = [
+            '[{"s":0,"e":0,"t":1},{"s":7,"e":8,"t":1}]' => '[{"s":7,"e":8,"t":1}]',
+            '[{"s":0,"e":0,"t":1}]' => '',
+        ];
+        foreach ($answers as $answer => $expected) {
+            $this->start_attempt_at_question($question, 'interactive', 3);
+            $this->process_submission(['answer' => $answer, '-submit' => 1]);
+            $this->render();
+            $name = preg_quote($this->quba->get_field_prefix($this->slot) . 'answer', '/');
+            $this->assertSame(1, preg_match("/<input[^>]*name=\"$name\"[^>]*value=\"([^\"]*)\"/", $this->currentoutput, $matches));
+            $this->assertSame($expected, htmlspecialchars_decode($matches[1], ENT_QUOTES));
+        }
+    }
+
+    /**
      * Hybrid questions wait for the teacher, who sees a suggestion.
      */
     public function test_hybrid(): void {
@@ -157,5 +177,24 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->render();
         $this->assertStringNotContainsString('<script>alert', $this->currentoutput);
         $this->assertStringContainsString('&lt;script', $this->currentoutput);
+    }
+
+    /**
+     * The upgrade repairs answers that "Try again" had saved with escaped quotation marks.
+     */
+    public function test_upgrade_repairs_escaped_answers(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/upgradelib.php');
+        require_once($CFG->dirroot . '/question/type/annotate/db/upgrade.php');
+        $this->setAdminUser();
+        $answer = '[{"s":7,"e":8,"t":1,"f":"a \"b\" <c>"}]';
+        $this->start_attempt_at_question(\qtype_annotate_test_helper::create('sql'), 'immediatefeedback', 1);
+        $this->process_submission(['answer' => s($answer), '-submit' => 1]);
+        $this->save_quba();
+
+        set_config('version', 2026122106, 'qtype_annotate');
+        $this->assertTrue(xmldb_qtype_annotate_upgrade(2026122106));
+        $this->load_quba();
+        $this->assertSame($answer, $this->get_question_attempt()->get_last_qt_var('answer'));
     }
 }
