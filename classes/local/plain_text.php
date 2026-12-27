@@ -39,7 +39,12 @@ final class plain_text {
      * @return string
      */
     public static function clean(string $text): string {
-        return self::restore(clean_param(self::protect($text), PARAM_TEXT));
+        // What is left of nested tags such as "<<b>i>" can be a tag again.
+        do {
+            $before = $text;
+            $text = self::restore(clean_param(self::protect($text), PARAM_TEXT));
+        } while ($text !== $before);
+        return $text;
     }
 
     /**

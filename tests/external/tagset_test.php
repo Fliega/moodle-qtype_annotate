@@ -114,7 +114,7 @@ final class tagset_test extends \advanced_testcase {
         $contextid = \context_course::instance($course->id)->id;
         $tags = [['label' => 'p<0.05'], ['label' => 'a<b'], ['label' => '<b>Bold</b> & "new"']];
         save_tagset::execute($contextid, 'a<b & c', $tags);
-        $list = save_tagset::execute($contextid, '<b>x</b>', $tags);
+        $list = save_tagset::execute($contextid, '<<b>i>x</b>', $tags);
         $list = external_api::clean_returnvalue(save_tagset::execute_returns(), $list);
         $this->assertEqualsCanonicalizing(['a<b & c', 'x'], array_column($list, 'name'));
         $this->assertSame(['p<0.05', 'a<b', 'Bold & "new"'], array_column($list[0]['tags'], 'label'));
