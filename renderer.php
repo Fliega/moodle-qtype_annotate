@@ -28,6 +28,7 @@ declare(strict_types=1);
 use qtype_annotate\grading\match_result;
 use qtype_annotate\local\highlight;
 use qtype_annotate\local\hint;
+use qtype_annotate\local\plain_text;
 use qtype_annotate\local\response;
 use qtype_annotate\local\span;
 use qtype_annotate\output\mark;
@@ -173,8 +174,7 @@ class qtype_annotate_renderer extends qtype_renderer {
      */
     private function label(qtype_annotate_question $question, int $number): string {
         $tag = $question->annotatetags[$number] ?? null;
-        $options = ['context' => $question->contextid, 'escape' => false];
-        return $tag ? format_string($tag['label'], true, $options) : '';
+        return $tag ? plain_text::format($tag['label'], ['context' => $question->contextid]) : '';
     }
 
     /**

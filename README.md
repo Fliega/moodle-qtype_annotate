@@ -88,7 +88,7 @@ report shows which flaws a class missed most often and what it highlighted by mi
 
 | What | How much, version 1.0.1 |
 | --- | --- |
-| Unit tests | 155 tests with 577 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Unit tests | 156 tests with 579 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
 | Browser tests | 16 scenarios with 295 steps in Chrome on Moodle 5.3, among them keyboard use and accessibility checks |
 | Trial with realistic data | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each: marks, reports, regrading, backup and two restores, copy, course reset and deletion of personal data. 26,000 answers of four question types regraded together, only marks of damaged answers changed |
 | Update | Update from 1.0.0 with 298 attempts per quiz: marks and texts compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |

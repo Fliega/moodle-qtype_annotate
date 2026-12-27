@@ -71,6 +71,9 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-09 Export the category as Moodle XML and import it into another quiz. Flaws, tags and weights are the same.
 - [ ] TP-10 With 390 pixels width, tap the first and the last word of a range and choose a tag.
 - [ ] TP-11 Look at the browser console on the attempt, the review, the form and the report. No errors of the plugin.
+- [ ] TP-70 On Moodle 4.5, open both views of the report and the form with 390 and with 1366 pixels width. There is no
+  grey caption "Flaws, most often missed first" above the table, and the menus for type and tag are as wide as the
+  fields below them.
 
 ## Answering, as a student
 
@@ -111,6 +114,9 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   or are not found. Nothing changes before *Add to the question*. (automatic)
 - [ ] TP-51 *Export* the flaws as CSV and JSON, delete them and import the file. All are back.
 - [ ] TP-52 Save the tags as a preset for the course, use it in another question, delete it.
+- [ ] TP-71 Name a tag "p<0.05", save the tags as preset "a<b & c" and choose this preset in another question. Both
+  names are complete there, in the preview and in the review. A name typed as `<b>x</b>` becomes "x". (automatic for the
+  names)
 - [ ] TP-53 Insert a line above the text after marking. The marks stay on their words. Replace the whole text: the marks
   disappear and the note below asks for a new flaw.
 - [ ] TP-54 Log out in a second tab and choose a file for the import, then press *Parse markup*. The form stays, a

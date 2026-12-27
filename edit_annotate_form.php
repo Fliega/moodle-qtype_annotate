@@ -86,9 +86,9 @@ class qtype_annotate_edit_form extends question_edit_form {
             'maxbytes' => flaw_file::MAX_BYTES,
         ]);
         $mform->addElement('static', 'annotationpanel', get_string('markflaws', 'qtype_annotate'), $panel);
-        $mform->addElement('hidden', 'annotationdata', '', ['id' => 'id_annotationdata']);
+        $mform->addElement('hidden', 'annotationdata', '');
         $mform->setType('annotationdata', PARAM_RAW);
-        $mform->addElement('hidden', 'tagsetid', 0, ['id' => 'id_tagsetid']);
+        $mform->addElement('hidden', 'tagsetid', 0);
         $mform->setType('tagsetid', PARAM_INT);
         $PAGE->requires->js_call_amd('qtype_annotate/author_selector', 'init', [$id]);
 

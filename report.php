@@ -112,5 +112,5 @@ echo $OUTPUT->header();
 report_helper::print_report_selector($title);
 echo $OUTPUT->tabtree($tabs, $view);
 echo html_writer::div($controls, 'qtann-reportfilter');
-echo $content;
+echo html_writer::div($content, 'qtann-reportpage');
 echo $OUTPUT->footer();

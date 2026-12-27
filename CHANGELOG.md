@@ -10,6 +10,12 @@
   minute.
 - Attempts are no longer regraded with a version whose tags changed places, because highlights would have taken on the
   tag that is now in that place. Renaming a tag is still possible.
+- On Moodle 4.5, table captions for screen readers were visible in the reports and in the import preview, and the menus
+  of the editing form had no style of their own. They look the same as on Moodle 5.3 now.
+- A preset or a tag called "a<b" could not be saved as a preset; the error "Invalid parameter value detected" appeared.
+  In the question, such a tag was cut at the "<". Both keep their full name now. Names that were cut before have to be
+  typed again.
+- Every change to flaws or tags in the editing form wrote an error to the browser console.
 
 ## 1.0.0
 

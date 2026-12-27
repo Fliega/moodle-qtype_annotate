@@ -101,7 +101,7 @@ final class palette {
      * @return string
      */
     public static function label(mixed $label): string {
-        $label = is_scalar($label) ? trim(clean_param((string)$label, PARAM_TEXT)) : '';
+        $label = is_scalar($label) ? trim(plain_text::clean((string)$label)) : '';
         return trim(\core_text::substr($label, 0, self::MAX_LABEL));
     }
 

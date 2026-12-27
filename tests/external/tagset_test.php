@@ -41,6 +41,8 @@ use qtype_annotate\local\tagset_manager;
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\event\tagset_created::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\event\tagset_deleted::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\event\tagset_updated::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\local\palette::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\local\plain_text::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_annotate\local\tagset_manager::class)]
 /**
  * Tests for saving, listing and deleting presets, and for parsing markup.
@@ -57,6 +59,8 @@ use qtype_annotate\local\tagset_manager;
  * @covers     \qtype_annotate\event\tagset_created
  * @covers     \qtype_annotate\event\tagset_deleted
  * @covers     \qtype_annotate\event\tagset_updated
+ * @covers     \qtype_annotate\local\palette
+ * @covers     \qtype_annotate\local\plain_text
  * @covers     \qtype_annotate\local\tagset_manager
  */
 final class tagset_test extends \advanced_testcase {
@@ -100,6 +104,20 @@ final class tagset_test extends \advanced_testcase {
             $this->assertNotEmpty($event->get_description());
             $this->assertNotEmpty($event::get_name());
         }
+    }
+
+    /**
+     * Names with a "<" are kept, tags in names are removed.
+     */
+    public function test_names_like_markup(): void {
+        $course = $this->teach();
+        $contextid = \context_course::instance($course->id)->id;
+        $tags = [['label' => 'p<0.05'], ['label' => 'a<b'], ['label' => '<b>Bold</b> & "new"']];
+        save_tagset::execute($contextid, 'a<b & c', $tags);
+        $list = save_tagset::execute($contextid, '<b>x</b>', $tags);
+        $list = external_api::clean_returnvalue(save_tagset::execute_returns(), $list);
+        $this->assertEqualsCanonicalizing(['a<b & c', 'x'], array_column($list, 'name'));
+        $this->assertSame(['p<0.05', 'a<b', 'Bold & "new"'], array_column($list[0]['tags'], 'label'));
     }
 
     /**

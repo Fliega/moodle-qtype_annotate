@@ -699,10 +699,11 @@ class Author {
         }
         const saved = await this.request('qtype_annotate_save_tagset', {name, tags: this.tags});
         if (saved) {
+            const known = this.stored.map(preset => preset.id);
             this.stored = saved;
             this.region('savepreset').hidden = true;
             this.renderPresets();
-            const index = saved.findIndex(preset => preset.name === name);
+            const index = saved.findIndex(preset => preset.name === name || !known.includes(preset.id));
             this.region('presets').value = index < 0 ? 'b0' : `s${index}`;
             this.toggleDelete();
         }

@@ -50,7 +50,7 @@ class save_tagset extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'contextid' => new external_value(PARAM_INT, 'Context of the question'),
-            'name' => new external_value(PARAM_TEXT, 'Name of the preset'),
+            'name' => new external_value(PARAM_RAW, 'Name of the preset, plain text'),
             'tags' => helper::tags(),
         ]);
     }
