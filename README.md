@@ -8,7 +8,7 @@ risky clauses in a contract or weak arguments in an article.
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-[Features](#features) · [Compatibility](#compatibility) · [Installation](#installation) ·
+[Features](#features) · [Compatibility](#compatibility) · [Quality](#quality) · [Installation](#installation) ·
 [Import and export of flaws](docs/import-export.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
 
 ![A student tags a highlighted flaw](docs/screenshots/student.png)
@@ -81,8 +81,24 @@ report shows which flaws a class missed most often and what it highlighted by mi
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.1 (stable) |
 | Dependencies | None |
+
+## Quality
+
+| What | How much, version 1.0.1 |
+| --- | --- |
+| Unit tests | 156 tests with 579 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 16 scenarios with 295 steps in Chrome on Moodle 5.3, among them keyboard use and accessibility checks |
+| Trial with realistic data | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each: marks, reports, regrading, backup and two restores, copy, course reset and deletion of personal data. 26,000 answers of four question types regraded together, only marks of damaged answers changed |
+| Update | Update from 1.0.0 with 298 attempts per quiz: marks and texts compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |
+| Outages | Slow, hanging and refusing server and an ended session while the editing form is open: no request sent twice, nothing typed is lost |
+| Security | Pages, reports and web services called as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers sent to the site |
+
+Not tested in this version: Safari, the Moodle app, screen readers, and more than 300 students at the same moment. The
+figures do not replace a trial on your own site. The [test
+plan](https://github.com/Fliega/moodle-qtype_annotate/blob/main/docs/TEST_PLAN.md) describes all cases, the test data
+and the measured times.
 
 ## Installation
 

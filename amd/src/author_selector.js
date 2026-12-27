@@ -22,11 +22,11 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {call as fetchMany} from 'core/ajax';
 import {exception as showException} from 'core/notification';
 import {getStrings} from 'core/str';
 import Pending from 'core/pending';
 import Surface from 'qtype_annotate/surface';
+import {request} from 'qtype_annotate/request';
 import {QUOTE, button, el, resizers, select, shorten} from 'qtype_annotate/dom';
 
 /** Language strings used by the script. */
@@ -699,10 +699,11 @@ class Author {
         }
         const saved = await this.request('qtype_annotate_save_tagset', {name, tags: this.tags});
         if (saved) {
+            const known = this.stored.map(preset => preset.id);
             this.stored = saved;
             this.region('savepreset').hidden = true;
             this.renderPresets();
-            const index = saved.findIndex(preset => preset.name === name);
+            const index = saved.findIndex(preset => preset.name === name || !known.includes(preset.id));
             this.region('presets').value = index < 0 ? 'b0' : `s${index}`;
             this.toggleDelete();
         }
@@ -934,7 +935,7 @@ class Author {
         const pending = new Pending(`qtype_annotate/author_selector:${methodname}`);
         try {
             const contextid = Number(this.root.dataset.contextid);
-            return await Promise.resolve(fetchMany([{methodname, args: {contextid, ...args}}])[0]);
+            return await request(methodname, {contextid, ...args});
         } catch (error) {
             fail(error);
             return null;

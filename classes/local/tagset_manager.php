@@ -97,7 +97,7 @@ final class tagset_manager {
      */
     public static function save(context $context, string $name, array $tags): int {
         global $DB;
-        $name = trim(\core_text::substr(trim(clean_param($name, PARAM_TEXT)), 0, self::MAX_NAME));
+        $name = trim(\core_text::substr(trim(plain_text::clean($name)), 0, self::MAX_NAME));
         $tags = palette::clean($tags);
         if ($name === '' || !$tags) {
             throw new \moodle_exception('error_tagset', 'qtype_annotate');

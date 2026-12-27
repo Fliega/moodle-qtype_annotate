@@ -115,6 +115,15 @@ Feature: Find flaws in a text by highlighting them
     And "2" words should be highlighted in the annotate text
 
   @javascript
+  Scenario: The form stays open when the session has ended
+    Given I am on the "Query review" "core_question > edit" page logged in as "teacher"
+    And I set the field "Question name" to "Two flaws"
+    When the session behind the annotate form ends
+    And I choose the annotate file "flaws.csv"
+    Then I should see "The session has been logged out or has expired."
+    And the field "Question name" matches value "Two flaws"
+
+  @javascript
   Scenario: Import flaws from a file after a preview
     When I am on the "Query review" "core_question > edit" page logged in as teacher
     And I should see "Flaws: 2, decoys: 1"

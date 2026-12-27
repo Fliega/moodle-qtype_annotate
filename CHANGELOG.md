@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.1
+
+- In a quiz with several tries, "Clear incorrect responses" removed all highlights for the next try, also the right
+  ones. Now only wrong highlights are cleared. The update repairs answers that were stored damaged; attempts that were
+  already graded get their marks back when they are regraded.
+- The editing form stays open when the session has ended. Until now *Parse markup*, the import and the tag presets sent
+  the author to the login page, and everything typed was lost. Requests to a server that does not answer end after a
+  minute.
+- Attempts are no longer regraded with a version whose tags changed places, because highlights would have taken on the
+  tag that is now in that place. Renaming a tag is still possible.
+- On Moodle 4.5, table captions for screen readers were visible in the reports and in the import preview, and the menus
+  of the editing form had no style of their own. They look the same as on Moodle 5.3 now.
+- A preset or a tag called "a<b" could not be saved as a preset; the error "Invalid parameter value detected" appeared.
+  In the question, such a tag was cut at the "<". Both keep their full name now. Names that were cut before have to be
+  typed again.
+- Every change to flaws or tags in the editing form wrote an error to the browser console.
+
 ## 1.0.0
 
 First stable release, checked on real iOS and Android phones, with VoiceOver and NVDA, and in the Moodle app,

@@ -93,7 +93,7 @@ final class helper {
      */
     public static function tags(): external_multiple_structure {
         return new external_multiple_structure(new external_single_structure([
-            'label' => new external_value(PARAM_TEXT, 'Label'),
+            'label' => new external_value(PARAM_RAW, 'Label, plain text'),
             'color' => new external_value(PARAM_TEXT, 'Colour as #rrggbb', VALUE_DEFAULT, ''),
             'pattern' => new external_value(PARAM_ALPHA, 'Underline pattern', VALUE_DEFAULT, ''),
         ]), 'Tags');
@@ -107,7 +107,7 @@ final class helper {
     public static function tagsets(): external_multiple_structure {
         return new external_multiple_structure(new external_single_structure([
             'id' => new external_value(PARAM_INT, 'Preset id'),
-            'name' => new external_value(PARAM_TEXT, 'Name'),
+            'name' => new external_value(PARAM_RAW, 'Name, plain text'),
             'canmanage' => new external_value(PARAM_BOOL, 'Whether the user can delete it'),
             'tags' => self::tags(),
         ]), 'Tag presets');
