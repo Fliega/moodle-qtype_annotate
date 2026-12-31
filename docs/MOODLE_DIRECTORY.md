@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,68 +6,65 @@ Annotate: error highlighting question type for text and code
 
 ## Short summary
 
-Question type for Moodle 4.5 to 5.3: students highlight errors in a text or in source code, tag them and suggest corrections. For proofreading, code review, contract and source analysis, with automatic marking and partial credit.
+Quiz question type for Moodle 4.5 to 5.3: students highlight errors in a text or in source code, name the kind of error and suggest a correction. For proofreading, code review and contract analysis, with automatic partial marks.
 
 ## Description
 
-A multiple choice question about a faulty paragraph or program has already done half of the work: it points to the place. Proofreading, reviewing code and checking a contract begin one step earlier, with reading a whole text and noticing that something is wrong.
+Read this sentence as a lawyer would: "The tenant may pay the rent soon."
 
-In an Annotate question, students get that whole text. They select the words or lines they object to, and the marks depend on what they found and what they overlooked.
+Two words should bother you. In a multiple choice question, somebody would already have underlined them. In an Annotate question, nobody has. Students get the whole text in the quiz, highlight what is wrong and say what kind of problem it is. Moodle marks it.
 
-### Where it fits
+Teachers use it for grammar and style, for bugs in a program, for weak arguments in an article, and for contracts like this one.
 
-- Languages: grammar, spelling and style mistakes in a paragraph
-- Programming: bugs or insecure lines in a listing
-- Law and business: risky clauses in a contract
-- History, media and philosophy: weak arguments or unsupported claims in an article
+**Counting the marks**
 
-### Five ways to set the task
+You gave "may" one point, because it should be "must", and "soon" two points, because no date is named. That is three in all.
 
-Students can highlight and tag, highlight only, switch marked parts on and off, paint with a brush, or find an error, tag it and correct it. Highlights snap to words, lines or characters. Tags have your own names, colours and line patterns.
+A student finds "soon" and tags it correctly: 2 points. They overlook "may". They also highlight "tenant", where nothing is wrong, and that costs 0.25. The result is 1.75 of 3, or 58 percent.
 
-### Writing a question
+The deduction is there so that nobody wins by painting the whole text yellow. You can raise it, make the first mistake free, or switch it off. There is also a minimum overlap, so a highlight over three paragraphs does not count as having found one word.
 
-1. Paste the text into the question form.
-2. Select each flaw, give it a tag and a weight, and add feedback if you like. You can also type flaws in a short inline notation or import them from a CSV or JSON file.
-3. Add decoys, which are correct places that look suspicious.
-4. Choose a grading method and preview the question.
+This is the usual way of grading. You can also demand every flaw, be content with a certain number of finds, compare all highlighted words with yours, or let Moodle suggest a mark and decide yourself.
 
-If either of two places is a right answer, put them in an alternative group. Random variants change words of the text from attempt to attempt.
+**Putting the flaws in**
 
-### How answers are marked
+Paste the text into the question form and select each flaw with the mouse. Or type them straight into the text:
 
-Four grading methods work without a teacher:
+[[soon::Ambiguity::2::Name a date.]]
 
-- Proportional: credit for each flaw by weight, overlap and tag
-- All or nothing
-- Find at least K flaws: full marks once a set number has been found
-- Overall accuracy: compares all highlighted words with all marked words
+That is the word, the kind of flaw, its points and the feedback. With zero points it becomes a decoy: a place that looks suspicious and is fine. If you have a long list, import it from a CSV or JSON file.
 
-The fifth method calculates a suggested mark and leaves the decision to the teacher. In three of the methods you decide whether wrong highlights cost marks. A minimum overlap stops students from earning credit by selecting the entire text.
+Sometimes two places are equally right. Group them as alternatives, and one is enough.
 
-### What the class missed
+**What did the class overlook?**
 
-Under Reports > Annotate report, teachers see for one quiz which flaws were missed most often and which correct places were highlighted by mistake, with a heat map of the text. Both lists can be downloaded as CSV files, and neither contains student names. The link appears once a quiz has finished answers, which can take up to five minutes.
+After the quiz, open Reports > Annotate report in the course. It lists the flaws that most people missed, and it shades the places in the text that were marked by mistake. There are no names in it. This is often the best start for the next lesson.
 
-### On phones
+**On a phone and without a mouse**
 
-Students can answer and review these questions in the Moodle app, including quizzes taken offline. Mobile services must be enabled on the site. Editing questions and reading the report need a browser.
+You can tap the first and the last word, or do everything with the keyboard. The question also works in the Moodle app, even offline. I checked the app, real phones and two screen readers with version 1.0.0, and have not repeated this for 1.0.1. Safari was not tried with 1.0.1 either.
 
-### Permissions
+**Long texts and other limits**
 
-Writing questions follows the normal question bank permissions. One additional capability, `qtype/annotate:managetagsets`, allows saving and deleting tag presets for a course; editing teachers and managers have it by default. The report is open to everyone who may view quiz reports, and teachers in separate groups see only their own groups.
+Students need JavaScript. A text can have 20,000 characters by default, and very long ones make the page slower. The report looks at one quiz at a time. Questions are written in the browser, not in the app.
 
-### Data protection
+**Installing**
 
-Answers are stored by Moodle as part of the quiz attempt and are covered by its own export and deletion functions. The plugin itself remembers only the last settings a question author used, and exports them through the Privacy API. Nothing is sent to other servers.
+Annotate works alone; there is no second plugin to look for. The defaults for new questions and the longest text are under Site administration > Plugins > Question types > Annotate. Editing teachers and managers may save sets of tags for others. If you do not want that, take away the permission qtype/annotate:managetagsets.
 
-### Installation and limits
+**Data**
 
-- Install the plugin under Site administration > Plugins > Install plugins. Default grading method, maximum text length and maximum number of highlights can be set under Plugins > Question types > Annotate.
-- It needs no other plugin and was tested with PostgreSQL and MariaDB.
-- Students need JavaScript to answer.
-- A text can have 20,000 characters unless the administrator changes the limit. Very long texts make the page slower.
-- The report covers quizzes only, one at a time.
+The highlights of a student are their quiz answer, and Moodle treats them like any other answer when somebody asks for a copy or for deletion. For authors, the plugin remembers the settings of the last question. It does not talk to any other server.
+
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. Annotate. A Python function that should calculate an average. The student found the wrong range, missed that the sum starts at 1, and marked a correct place. Mark 0.38 out of 1.00.
+2. A quiz question: find the flaws in three lines of code. The learner has marked a place and chooses between Security and Logic.
+3. The same question after submitting: right and wrong marks are shown in the text, with an explanation for each.
+4. The report for teachers: which flaws were missed most. 10 of 14 learners did not notice the DELETE without a condition.
+5. The editing form: the teacher marks two words in a contract clause as Ambiguity and Risk and sets weight and feedback.
 
 ## Tags
 
