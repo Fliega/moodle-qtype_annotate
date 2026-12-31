@@ -10,7 +10,7 @@ Quiz question type for Moodle 4.5 to 5.3: students highlight errors in a text or
 
 ## Description
 
-`Question type` `question/type/annotate`
+`Question type [question/type/annotate]`
 
 Students get a text or a piece of code in the quiz and mark what is wrong. Annotate is a Moodle question type for proofreading, code review and contracts. It needs no other plugin.
 
