@@ -1,231 +1,96 @@
-# Annotate question type for Moodle
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg"><img src="docs/images/hero-light.svg" width="100%" alt="Annotate. A Python function that should calculate an average. The student found the wrong range, missed that the sum starts at 1, and marked a correct place. Mark 0.38 out of 1.00."></picture>
 
-A question type in which students find flaws in a text by highlighting them, for example bugs in code, grammar mistakes,
-risky clauses in a contract or weak arguments in an article.
+<p align="center">
+<a href="https://github.com/Fliega/moodle-qtype_annotate/releases"><img src="docs/images/button-download.svg" width="124" alt="Download"></a>
+<a href="docs/reference.md#grading-methods"><img src="docs/images/button-marking.svg" width="164" alt="Grading methods"></a>
+<a href="docs/import-export.md"><img src="docs/images/button-import.svg" width="138" alt="Import flaws"></a>
+</p>
 
-[![CI](https://github.com/Fliega/moodle-qtype_annotate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fliega/moodle-qtype_annotate/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Fliega/moodle-qtype_annotate?include_prereleases&label=release)](https://github.com/Fliega/moodle-qtype_annotate/releases)
-![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
-[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+A multiple choice question would have shown where to look. With Annotate, students of Moodle 4.5 to 5.3 search for themselves: they
+highlight each flaw in the text, name its kind, and can propose a correction.
 
-[Features](#features) · [Compatibility](#compatibility) · [Quality](#quality) · [Installation](#installation) ·
-[Import and export of flaws](docs/import-export.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
+**Where the 0.38 comes from:** two bugs count one point each. One was found: 1 point. The wrong highlight costs 0.25. That leaves
+0.75 of 2. The deduction is yours to set, also to nothing.
 
-![A student tags a highlighted flaw](docs/screenshots/student.png)
+### Write it inline, or mark it with the mouse
 
-## Overview
+```text
+The tenant [[may::Risk::1::Must or may? Say which.]] pay the rent
+[[soon::Ambiguity::2::Name a date.]].
+```
 
-Annotate asks students to work on the text itself. They highlight each flaw, can tag it with a category and can propose
-a correction. Moodle grades the answer on the server with partial credit, and the review shows what was right, wrong
-and missed.
+Text, kind of flaw, weight, feedback. A weight of 0 makes a decoy. A list of flaws can also come from a CSV or JSON file.
 
-Teachers mark the flaws directly in the editing form, write them inline or import them from a file. For each quiz, a
-report shows which flaws a class missed most often and what it highlighted by mistake.
+### Then see what the class overlooked
 
-## Features
+<img src="docs/screenshots/report.png" width="600" alt="Report of a quiz: DELETE FROM logs was missed in 71 percent of the answers, the words was written in none">
 
-### Answering and review
+A second tab shades the places that were marked by mistake. Neither names a student.
 
-- Highlight by dragging, by tapping the first and last word, or with the keyboard alone
-- Highlights that snap to words, whole lines or characters
-- Undo, redo, resizing and a plain list of all highlights below the text
-- Review that marks and explains each highlight in the text, or shows it side by side with the model answer
-- Answering and review in the Moodle app, see [Moodle app](#moodle-app)
+<details>
+<summary><b>Code is one use</b>; others are grammar, contracts, arguments</summary>
 
-### Authoring
+<br>
 
-- Visual marking of flaws in the pasted text, with quick setups for common tasks
-- Inline notation `[[text::Tag::Weight::Feedback]]`. A weight of 0 makes a decoy.
-- Import and export of flaws as CSV or JSON
-- Five interactions: highlight and tag, highlight only, toggle pre-defined parts, brush, and find, tag and fix
-- Own tags with colours and line patterns, and tag presets to reuse in a course
-- Alternative groups for cases in which either of two places is a right answer
-- Random variants: `{first | second}` becomes one of its alternatives in each attempt
+Highlights snap to words, whole lines or characters. Besides free highlighting, students can switch given parts on and off, use a
+brush, or find, tag and fix. If either of two places is right, group them as alternatives. `{first | second}` gives each attempt one
+of two texts.
 
-### Reporting
+</details>
 
-- Report of missed flaws and wrong highlights per quiz, with CSV downloads
+<details>
+<summary><b>Against highlighting everything</b>: a minimum overlap, and five ways to grade</summary>
 
-## Screenshots
+<br>
 
-**Review of an attempt**
+Proportional, as above, is the default. All or nothing, at least K flaws, an F1 value over all words, and grading by the teacher with a
+suggested mark are the others.
 
-![Review of an attempt with the result of each highlight](docs/screenshots/review.png)
+</details>
 
-![Review of an attempt in the dark theme](docs/screenshots/review-dark.png)
+<details>
+<summary><b>Keyboard, screen reader, phone, app</b>: checked with version 1.0.0, not again since</summary>
 
-**Marking flaws in the editing form**
+<br>
 
-![Marking flaws in the editing form](docs/screenshots/author.png)
+All of it works with the keyboard. Tags differ by line pattern as well as colour. Version 1.0.0 was checked with VoiceOver, NVDA, real
+phones and in the Moodle app, where students can answer offline too. This was not repeated for 1.0.1.
 
-**Preview of an import**
+</details>
 
-![Preview of an import with the status of each row](docs/screenshots/import.png)
+<details>
+<summary><b>Limits</b>: no answers without JavaScript, texts up to 20,000 characters by default</summary>
 
-**Report: missed flaws and wrong highlights**
+<br>
 
-![The flaws a class missed most often](docs/screenshots/report.png)
+Very long texts slow down the page: at 20,000 characters, one highlight over the whole text takes about a quarter of a second to
+draw. The report covers one quiz at a time, and questions are edited in the browser only.
 
-![Places a class highlighted by mistake, with a heat map of the text](docs/screenshots/report-wrong.png)
+</details>
 
-**Moodle app**
-
-![Tagging a flaw on a phone](docs/screenshots/app.png)
-
-## Compatibility
-
-| | |
-| --- | --- |
-| Component | `qtype_annotate` |
-| Install path | `question/type/annotate` |
-| Moodle | 4.5 LTS to 5.3 LTS |
-| PHP | 8.1 or later, as required by the Moodle release |
-| Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.1 (stable) |
-| Dependencies | None |
+**Install:** upload the [ZIP](https://github.com/Fliega/moodle-qtype_annotate/releases), or copy it to `question/type/annotate` (from Moodle 5.1 `public/question/type/annotate`).
 
 ## Quality
 
-| What | How much, version 1.0.1 |
-| --- | --- |
-| Unit tests | 156 tests with 579 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 16 scenarios with 295 steps in Chrome on Moodle 5.3, among them keyboard use and accessibility checks |
-| Trial with realistic data | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each: marks, reports, regrading, backup and two restores, copy, course reset and deletion of personal data. 26,000 answers of four question types regraded together, only marks of damaged answers changed |
-| Update | Update from 1.0.0 with 298 attempts per quiz: marks and texts compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |
-| Outages | Slow, hanging and refusing server and an ended session while the editing form is open: no request sent twice, nothing typed is lost |
-| Security | Pages, reports and web services called as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers sent to the site |
+<details>
+<summary>156 unit tests, and two quizzes with 300 students. Version 1.0.1 was not tried in Safari, the app or with screen readers.</summary>
 
-Not tested in this version: Safari, the Moodle app, screen readers, and more than 300 students at the same moment. The
-figures do not replace a trial on your own site. The [test
-plan](https://github.com/Fliega/moodle-qtype_annotate/blob/main/docs/TEST_PLAN.md) describes all cases, the test data
-and the measured times.
+<br>
 
-## Installation
+| What | How much (version 1.0.1) |
+|---|---|
+| Unit tests | 156 tests with 579 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 16 scenarios with 295 steps in Chrome, Moodle 5.3, among them keyboard and accessibility |
+| Trial | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each, with regrading, backup and restore |
+| Update from 1.0.0 | 298 attempts per quiz compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |
+| Outages | server slow, silent or refusing, and session ended, while a question was edited |
+| Security | called as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
 
-1. Download the ZIP file from the [releases page](https://github.com/Fliega/moodle-qtype_annotate/releases) and upload it
-   under *Site administration > Plugins > Install plugins*. Alternatively, copy the plugin to `question/type/annotate`
-   (`public/question/type/annotate` in Moodle 5.1 and later).
-2. Open *Site administration > Notifications*, or run `php admin/cli/upgrade.php`, and complete the installation.
+Also not tested: more than 300 students at the same moment. The [test
+plan](https://github.com/Fliega/moodle-qtype_annotate/blob/main/docs/TEST_PLAN.md) has all cases and measured times.
 
-## Configuration
+</details>
 
-*Site administration > Plugins > Question types > Annotate*
+---
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| Interaction | Highlight and tag | Interaction of new questions |
-| Highlights snap to | Words and symbols | Snapping of new questions |
-| Grading method | Proportional | Grading method of new questions |
-| Text length | 20000 | Longest source text in characters |
-| Highlights per response | 200 | Highest number of highlights in one answer |
-
-The first three settings apply until an author has saved a question. After that, the form remembers the last choice of
-the author.
-
-## Grading methods
-
-| Method | Mark |
-| --- | --- |
-| Proportional (recommended) | Credit per flaw by weight, overlap and tag |
-| All or nothing | Full marks only if every flaw is found exactly (at least 90% overlap), with the right tag and, where asked for, the right correction, and nothing else is highlighted |
-| Find at least K flaws | Full marks from K flaws on, a share below that |
-| Overall accuracy (F1) | Compares all highlighted words with all marked words |
-| Teacher grades, with a suggestion | Waits for manual grading and shows a suggested mark, calculated as for *Proportional* |
-
-With *Proportional*, *Find at least K flaws* and the suggested mark, wrong highlights can cost a fixed deduction, a
-rising one with the first free, or nothing. A minimum overlap prevents students from earning credit by highlighting
-everything. All grading happens on the server.
-
-## Import and export of flaws
-
-The editing form reads and writes CSV and JSON files with one flaw per row, up to 500 rows and 512 KB. A preview shows
-for each row whether it is ready, ambiguous, not found, already marked or not valid. Nothing changes until the import is
-confirmed, and flaws that are already marked stay as they are. The columns and file rules are described in
-[docs/import-export.md](docs/import-export.md).
-
-## Report
-
-The report is available in a course under *Reports > Annotate report*. The link appears once a quiz has finished answers
-to Annotate questions, which can take up to five minutes. The report covers one quiz at a time, and one group if the
-quiz uses groups.
-
-- **Missed flaws** lists every flaw, most often missed first, with the share of answers that missed it, got it partly
-  right or found it.
-- **Wrong highlights** lists decoys that were highlighted and places without a flaw that were marked, with the tags
-  chosen. A heat map of each text shades what was marked by mistake. Every shaded part also shows the number of answers,
-  so the information does not depend on colour.
-- Only the last finished attempt of each student counts. Teacher previews and blank answers do not.
-- A flaw or place inside a random variant counts only for students who saw that variant.
-- If a question was changed between attempts, each version is listed separately.
-- *Download CSV* saves the current tab for the chosen quiz and group. Neither the page nor the download names any student.
-
-## Moodle app
-
-Students can answer and review in the official Moodle app, online and in offline quiz attempts. They tap the first and
-the last word, choose a tag, write a correction, and undo or redo. The app stores the same answer as the browser, so an
-attempt started in one can be finished in the other. Grading stays on the server. The site needs mobile services
-enabled; no other setup is required.
-
-## Capabilities
-
-| Capability | Default roles | Purpose |
-| --- | --- | --- |
-| `qtype/annotate:managetagsets` | Editing teacher, manager | Save and delete tag presets |
-
-The report and its download need `mod/quiz:viewreports` for the quiz. Teachers in separate groups without access to all
-groups see their own groups only.
-
-## Web services
-
-All functions are used by the editing form through AJAX.
-
-| Function | Purpose | Required capability |
-| --- | --- | --- |
-| `qtype_annotate_parse_markup` | Turns inline notation into text and marked flaws | A question editing capability |
-| `qtype_annotate_check_import` | Matches an import file with the source text, without storing anything | A question editing capability |
-| `qtype_annotate_export_flaws` | Writes marked flaws to a CSV or JSON file | A question editing capability |
-| `qtype_annotate_save_tagset` | Saves a tag preset | `qtype/annotate:managetagsets` |
-| `qtype_annotate_delete_tagset` | Deletes a tag preset | `qtype/annotate:managetagsets` |
-
-A question editing capability is one of `moodle/question:add`, `moodle/question:editmine` and `moodle/question:editall`.
-
-## Security and privacy
-
-- The plugin makes no calls to external services.
-- Answers are stored by the Moodle question engine. The plugin itself stores only the last choices of each author for new
-  questions, as user preferences that the privacy tools of Moodle can export.
-- In CSV downloads, cells that a spreadsheet could run as a formula start with an apostrophe.
-
-## Backup and restore
-
-Questions are included in course and question bank backups, and in Moodle XML import and export.
-
-## Accessibility
-
-All functions work with the keyboard, and changes are announced to screen readers. Tags differ by line pattern as well as
-colour, and review states carry a symbol and a word. Light and dark themes are supported. Automated checks (axe, WCAG 2.2
-AA with colour contrast) run on answering, review, the editing form and both report views. Release 1.0.0 was also checked
-with VoiceOver and NVDA.
-
-## Known limitations
-
-- Editing questions, the report and keyboard shortcuts are available in the browser only, not in the app.
-- Answering needs JavaScript.
-- The report covers quizzes only, one at a time. The page lists up to 50 wrong places and 10 heat maps; the download
-  contains every place.
-- Syntax colours are a light reading aid, not a full parser. They never affect grading.
-- Very long texts slow down the page, above all when highlights snap to characters. At 20,000 characters, a single
-  highlight over the whole text takes about a quarter of a second to draw in a desktop browser. Other steps were measured
-  at under 35 ms.
-
-## Support and contributing
-
-- Questions, bug reports and feature requests: [SUPPORT.md](SUPPORT.md)
-- Security problems: [SECURITY.md](SECURITY.md)
-- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Version history: [CHANGELOG.md](CHANGELOG.md)
-
-## License
-
-Copyright 2026 [Fliega](https://github.com/Fliega). Licensed under the [GNU General Public License v3 or later](LICENSE).
-Provided without warranty; use at your own risk.
+[Reference](docs/reference.md) | [Changes](CHANGELOG.md) | [Help](SUPPORT.md) | [Security](SECURITY.md) | [Contribute](CONTRIBUTING.md) | GPL v3 or later, by [Fliega](http://fliega.com), no warranty
