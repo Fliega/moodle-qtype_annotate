@@ -18,7 +18,7 @@
  * Report of the flaws a class missed most often in a quiz, and of what it highlighted by mistake.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

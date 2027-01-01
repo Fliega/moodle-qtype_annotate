@@ -18,7 +18,7 @@
  * Tests for the question class.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace qtype_annotate;
 
+use qtype_annotate\local\options;
 use question_attempt_step;
 use question_state;
 
@@ -41,7 +42,7 @@ require_once($CFG->dirroot . '/question/type/annotate/tests/helper.php');
  * Tests for responses and grading during an attempt.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate_question
@@ -89,6 +90,55 @@ final class question_test extends \advanced_testcase {
         $reading = \qtype_annotate_test_helper::create('reading');
         $this->assertTrue($reading->is_complete_response(['answer' => '[{"s":2,"e":3,"t":0}]']));
         $this->assertSame(0.5, $reading->grade_response(['answer' => '[{"s":2,"e":3,"t":0}]'])[0]);
+    }
+
+    /**
+     * The model answer earns full marks with every method and granularity, also when flaws end in punctuation.
+     *
+     * @dataProvider model_answer_provider
+     * @param string $method Grading method.
+     * @param string $granularity Granularity mode.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('model_answer_provider')]
+    public function test_model_answer(string $method, string $granularity): void {
+        $source = "She [[said: \"Stop!\"::Logic::2]] and\n[[left.::Style::1]]\n[[p<0.05 & done;::Logic::1]]\n[[fine.::Style::0]]";
+        $question = \qtype_annotate_test_helper::create('sql', [
+            'sourcecontent' => $source, 'gradingmethod' => $method, 'granularitymode' => $granularity, 'targetk' => 2,
+        ]);
+        $answer = $question->get_correct_response();
+        $this->assertEqualsWithDelta(1.0, $question->calculate_fraction($answer), 0.000001);
+        $this->assertTrue($question->is_complete_response($answer));
+    }
+
+    /**
+     * Every grading method with every granularity.
+     *
+     * @return array[]
+     */
+    public static function model_answer_provider(): array {
+        $cases = [];
+        foreach (options::GRADING as $method) {
+            foreach (options::GRANULARITY as $granularity) {
+                $cases["$method by $granularity"] = [$method, $granularity];
+            }
+        }
+        return $cases;
+    }
+
+    /**
+     * Answers that no browser sends are empty answers or lose what does not fit.
+     */
+    public function test_strange_answers(): void {
+        $question = \qtype_annotate_test_helper::create('contract', ['gradingmethod' => 'iou']);
+        $strange = ['7', 'null', '"soon"', '{"s":4}', '[[4,4]]', '[{"s":"4","e":"4","t":1}]',
+            '[{"s":4.5,"e":5,"t":1}]', '[{'];
+        foreach ($strange as $json) {
+            $this->assertFalse($question->is_gradable_response(['answer' => $json]), $json);
+            $this->assertEquals(0, $question->grade_response(['answer' => $json])[0], $json);
+        }
+        $odd = ['answer' => '[{"s":4,"e":4,"t":99,"f":["x"]},{"s":4,"e":4,"t":1},{"s":-1,"e":2,"t":1},{"s":2,"e":9999,"t":1}]'];
+        $this->assertSame('"soon"', $question->summarise_response($odd));
+        $this->assertSame(get_string('pleasetag', 'qtype_annotate'), $question->get_validation_error($odd));
     }
 
     /**

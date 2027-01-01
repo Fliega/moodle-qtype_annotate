@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2 (2027-01-01)
+
+- A highlight is no longer lost when the mouse button is let go beside or below the text.
+- A correction that is still being typed is kept by *Undo* and *Redo*.
+- "Overall accuracy" forgives punctuation at the end of a highlight, as the other ways of marking do. Marks of finished attempts change only when a teacher regrades them.
+- Two flaws at exactly the same place are refused on saving unless they are alternatives: nobody could find both.
+- Questions whose text holds control characters, for example the colour codes of a log, can be imported again after an export.
+- Editing form: double clicks save and delete once, Enter in the name of a preset saves the preset, marks stay in place while words are deleted or pasted, and text typed while the markup is read is kept.
+- The response history shows an emptied answer as such.
+- The Moodle app loads the changed styles of the question again.
+
 ## 1.0.1
 
 - In a quiz with several tries, "Clear incorrect responses" removed all highlights for the next try, also the right

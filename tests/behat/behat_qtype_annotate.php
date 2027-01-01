@@ -18,7 +18,7 @@
  * Behat steps.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -31,7 +31,7 @@ require_once(__DIR__ . '/../../../../../lib/behat/behat_base.php');
  * Steps for working with the text of annotate questions.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -164,5 +164,18 @@ class behat_qtype_annotate extends behat_base {
     public function the_session_ends(): void {
         global $CFG;
         $this->getSession()->setCookie('MoodleSession' . $CFG->sessioncookie, null);
+    }
+
+    /**
+     * Starts a highlight and lets go of the mouse button below the text.
+     *
+     * @When /^I drag from "(?P<from>[^"]*)" beyond the annotate text$/
+     * @param string $from First word.
+     */
+    public function i_drag_beyond_the_text(string $from): void {
+        $unit = $this->unit($from);
+        $list = "$unit/ancestor::*[contains(concat(' ', @class, ' '), ' que ')]//*[@data-region='list']";
+        $general = behat_context_helper::get('behat_general');
+        $general->i_drag_and_i_drop_it_in($unit, 'xpath_element', $list, 'xpath_element');
     }
 }

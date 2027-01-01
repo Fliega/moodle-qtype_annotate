@@ -17,7 +17,7 @@
  * Marking panel of the editing form: tags, flaws and decoys.
  *
  * @module     qtype_annotate/author_selector
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -31,7 +31,8 @@ import {QUOTE, button, el, resizers, select, shorten} from 'qtype_annotate/dom';
 
 /** Language strings used by the script. */
 const STRINGS = [
-    'alternatives', 'anchored', 'anytag', 'builtinpresets', 'endearlier', 'endlater', 'error_importsize', 'expectedfix',
+    'alternatives', 'anchored', 'anytag', 'builtinpresets', 'endearlier', 'endlater', 'error_importsize', 'error_noreply',
+    'expectedfix',
     'feedback', 'fixregex', 'import_add', 'import_added', 'import_ambiguous', 'import_cancel', 'import_caption',
     'import_exists', 'import_invalid', 'import_matched', 'import_notfound', 'import_result', 'import_row', 'import_summary',
     'import_text', 'newtag', 'next_marks', 'next_markup', 'next_ready', 'next_source', 'nospans', 'pattern',
@@ -122,8 +123,10 @@ class Author {
         const data = JSON.parse(this.data.value || '{}');
         this.tags = data.tags || this.builtin[0].tags.map(tag => ({...tag}));
         this.spans = data.spans || [];
+        this.dropMarks();
         this.text = this.source.value;
         this.active = null;
+        this.running = new Set();
         this.surface = new Surface(this.region('text'), {
             select: (start, end) => this.mark(start, end),
             isMarked: index => this.spanAt(index) !== null,
@@ -175,7 +178,10 @@ class Author {
         let timer = null;
         let pending = null;
         this.source.addEventListener('input', () => {
+            this.dropMarks();
             this.follow();
+            // At once, because the form may be sent before the list below is drawn again.
+            this.store();
             this.closeImport();
             pending = pending || new Pending('qtype_annotate/author_selector:text');
             clearTimeout(timer);
@@ -196,12 +202,50 @@ class Author {
             const target = event.target.closest('[data-action], [data-recipe]');
             if (target && target.dataset.recipe) {
                 this.useRecipe(RECIPES[target.dataset.recipe]);
-            } else if (target && this[`${target.dataset.action}Action`]) {
-                this[`${target.dataset.action}Action`]();
+            } else if (target) {
+                this.run(target.dataset.action);
+            }
+        });
+        this.root.addEventListener('keydown', event => {
+            // Enter in the name of a preset saves the preset, not the whole question.
+            if (event.key === 'Enter' && event.target === this.region('presetname')) {
+                event.preventDefault();
+                this.run('confirmpreset');
             }
         });
         this.region('presets').addEventListener('change', () => this.toggleDelete());
         this.region('file').addEventListener('change', event => this.openImport(event.target));
+    }
+
+    /**
+     * Runs the action of a button. A second click waits until the first one is done.
+     *
+     * @param {String} name Name of the action.
+     * @returns {Promise<void>}
+     */
+    async run(name) {
+        if (this.running.has(name) || !this[`${name}Action`]) {
+            return;
+        }
+        this.running.add(name);
+        try {
+            await this[`${name}Action`]();
+        } finally {
+            this.running.delete(name);
+        }
+    }
+
+    /**
+     * Drops byte order marks that came along with pasted text. The server drops them too, and every mark behind one would
+     * be off by a character.
+     */
+    dropMarks() {
+        const {value, selectionStart} = this.source;
+        if (value.includes('\uFEFF')) {
+            const caret = value.slice(0, selectionStart).replaceAll('\uFEFF', '').length;
+            this.source.value = value.replaceAll('\uFEFF', '');
+            this.source.setSelectionRange(caret, caret);
+        }
     }
 
     /**
@@ -210,13 +254,20 @@ class Author {
     follow() {
         const before = Array.from(this.text);
         const after = Array.from(this.source.value);
+        // What stands behind the caret was there before. Without this, a removed word takes a letter of the next one along
+        // when both begin with the same letter.
+        const behind = Array.from(this.source.value.slice(this.source.selectionEnd)).length;
         let head = 0;
-        while (head < before.length && head < after.length && before[head] === after[head]) {
+        let tail = 0;
+        const follows = () => tail < before.length - head && tail < after.length - head
+            && before[before.length - 1 - tail] === after[after.length - 1 - tail];
+        while (tail < behind && follows()) {
+            tail++;
+        }
+        while (head < before.length - tail && head < after.length - tail && before[head] === after[head]) {
             head++;
         }
-        let tail = 0;
-        while (tail < before.length - head && tail < after.length - head
-            && before[before.length - 1 - tail] === after[after.length - 1 - tail]) {
+        while (follows()) {
             tail++;
         }
         const end = before.length - tail;
@@ -724,8 +775,15 @@ class Author {
      * Turns quick-tag markup in the source text into marked spans.
      */
     async parseAction() {
-        const spans = JSON.stringify(this.spans);
-        const result = await this.request('qtype_annotate_parse_markup', {source: this.source.value, spans});
+        let source = '';
+        let spans = '';
+        let result = null;
+        do {
+            // The author may go on writing while the server works. The answer has to fit what is there now.
+            source = this.source.value;
+            spans = JSON.stringify(this.spans);
+            result = await this.request('qtype_annotate_parse_markup', {source, spans});
+        } while (result && (source !== this.source.value || spans !== JSON.stringify(this.spans)));
         if (!result) {
             return;
         }
@@ -937,7 +995,7 @@ class Author {
             const contextid = Number(this.root.dataset.contextid);
             return await request(methodname, {contextid, ...args});
         } catch (error) {
-            fail(error);
+            fail(error.errorcode ? error : new Error(this.strings.error_noreply));
             return null;
         } finally {
             pending.resolve();

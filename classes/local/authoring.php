@@ -18,7 +18,7 @@
  * Prepares a question written by a teacher for storage.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -31,7 +31,7 @@ namespace qtype_annotate\local;
  * Normalises source text, tags and marked spans from the form or an import, and checks them.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -255,6 +255,13 @@ final class authoring {
         }
         if ($interaction === 'presegmented' && $this->has_overlap()) {
             return get_string('error_overlap', 'qtype_annotate');
+        }
+        $places = [];
+        foreach ($targets as $span) {
+            $flaw = $places[$span->start . '-' . $span->end] ??= $span->flaw();
+            if ($flaw !== $span->flaw()) {
+                return get_string('error_sameplace', 'qtype_annotate');
+            }
         }
         foreach ($targets as $span) {
             if ($span->fixregex && $span->fix !== '' && @preg_match(span::regex($span->fix), '') === false) {

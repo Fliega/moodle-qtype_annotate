@@ -20,7 +20,7 @@
  * modules in qtann. The app shows the HTML the server renders for the browser, so the answer field
  * and its format are the same everywhere and grading stays on the server.
  *
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -17,7 +17,7 @@
  * Text made of units that can be selected by mouse, touch and keyboard.
  *
  * @module     qtype_annotate/surface
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -61,8 +61,9 @@ export default class Surface {
         this.refresh();
         root.addEventListener('pointerdown', event => this.pointerDown(event));
         root.addEventListener('pointermove', event => this.pointerMove(event));
-        root.addEventListener('pointerup', event => this.pointerUp(event));
-        root.addEventListener('pointercancel', () => this.cancelDrag());
+        // The button is often let go beyond the end of the text.
+        document.addEventListener('pointerup', event => this.pointerUp(event));
+        document.addEventListener('pointercancel', () => this.cancelDrag());
         root.addEventListener('click', event => this.tap(event));
         root.addEventListener('keydown', event => this.keyDown(event));
         root.addEventListener('focus', () => this.showCursor());

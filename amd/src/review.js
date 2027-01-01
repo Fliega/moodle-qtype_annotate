@@ -17,7 +17,7 @@
  * Switches the review between overlay and comparison, and links the text with the list of findings.
  *
  * @module     qtype_annotate/review
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

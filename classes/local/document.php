@@ -18,7 +18,7 @@
  * Source text split into the units a highlight can snap to.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -34,7 +34,7 @@ namespace qtype_annotate\local;
  * ranges are counted in Unicode code points and exclude their end.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -78,14 +78,16 @@ final class document {
     }
 
     /**
-     * Unifies line endings and drops invalid UTF-8 and byte order marks.
+     * Unifies line endings, drops invalid UTF-8 and byte order marks, and turns control characters into spaces.
+     *
+     * Logs often carry the colour codes of a terminal. XML cannot hold such characters, so an export could not be imported.
      *
      * @param string $text Raw text.
      * @return string
      */
     public static function normalise(string $text): string {
         $text = str_replace(["\r\n", "\r", "\u{FEFF}"], ["\n", "\n", ''], fix_utf8($text));
-        return rtrim($text, "\n");
+        return rtrim(preg_replace('/[\x01-\x08\x0B\x0C\x0E-\x1F]/', ' ', $text), "\n");
     }
 
     /**

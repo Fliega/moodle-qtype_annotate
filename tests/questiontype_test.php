@@ -18,7 +18,7 @@
  * Tests for the question type class.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -53,7 +53,7 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  * Tests for saving, exporting, importing, backup and deletion.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate
@@ -127,13 +127,22 @@ final class questiontype_test extends \advanced_testcase {
      * Invalid input is reported on the right field.
      */
     public function test_errors(): void {
-        $check = function (string $source, array $config = [], string $mode = 'freeform', bool $kofn = false): array {
-            $form = (object)['sourcecontent' => $source, 'annotationdata' => '', 'granularitymode' => 'token'];
+        $check = function (
+            string $source,
+            array $config = [],
+            string $mode = 'freeform',
+            bool $kofn = false,
+            string $by = 'token'
+        ): array {
+            $form = (object)['sourcecontent' => $source, 'annotationdata' => '', 'granularitymode' => $by];
             return array_keys(authoring::from_question($form)->errors($mode, new config($config), $kofn));
         };
         $this->assertSame(['sourcecontent'], $check(" \n"));
         $this->assertSame(['annotationpanel'], $check('no flaws'));
         $this->assertSame([], $check('a [[b::T]] c'));
+        // By lines, both flaws are the same line, and only one of them could be found.
+        $this->assertSame([], $check("[[a::T]] and [[b::T]]\nc"));
+        $this->assertSame(['annotationpanel'], $check("[[a::T]] and [[b::T]]\nc", [], 'freeform', false, 'line'));
         $this->assertSame(['targetk'], $check('a [[b::T]] c', ['target_k' => 2], 'freeform', true));
         $this->assertSame(['annotationpanel'], $check('{[[a::T]] | b}', ['use_variants' => true]));
         $this->assertSame(['sourcecontent'], $check(str_repeat('{a|b}', 11) . '[[c::T]]', ['use_variants' => true]));
@@ -146,16 +155,51 @@ final class questiontype_test extends \advanced_testcase {
      */
     public function test_xml(): void {
         $question = \qtype_annotate_test_helper::create('sql');
+        $this->assertEquals(self::essence((int)$question->id), self::essence($this->copy_by_xml($question)));
+    }
+
+    /**
+     * Signs that mean something in XML or HTML, colour codes of a log and numbers as tags survive an export.
+     */
+    public function test_xml_with_unusual_text(): void {
+        $source = "  if (x[y[0]]>1) { p<0.05 & q }\n\n\t<b>\u{1F600}</b> ]]> \x1B[31mred\x1B[0m";
+        $spans = [
+            ['from' => 19, 'to' => 25, 'type' => 'target', 'tag' => '2', 'weight' => 1.5, 'fix' => 'p < 0.05',
+                'feedback' => 'A & B ]]>'],
+            ['from' => 37, 'to' => 38, 'type' => 'distractor', 'tag' => 'p<0.05'],
+        ];
+        $question = \qtype_annotate_test_helper::create('sql', [
+            'sourcecontent' => $source,
+            'annotationdata' => json_encode(['tags' => [['label' => 'p<0.05'], ['label' => '2']], 'spans' => $spans]),
+            'granularitymode' => 'char',
+        ]);
+        $texts = fn($question): array => array_map(
+            fn($span): string => $question->document()->text_between($span->start, $span->end),
+            $question->spans
+        );
+        $this->assertSame(['p<0.05', "\u{1F600}"], $texts($question));
+        $copy = $this->copy_by_xml($question);
+        $this->assertEquals(self::essence((int)$question->id), self::essence($copy));
+        $this->assertSame($texts($question), $texts(\question_bank::load_question($copy)));
+    }
+
+    /**
+     * Exports a question as XML and imports it again.
+     *
+     * @param \qtype_annotate_question $question Question.
+     * @return int Id of the copy.
+     */
+    private function copy_by_xml(\qtype_annotate_question $question): int {
         $format = new \qformat_xml();
         $xml = $format->writequestion(\question_bank::load_question_data($question->id));
-        [$imported] = $format->readquestions(['<?xml version="1.0" encoding="UTF-8"?>', "<quiz>$xml</quiz>"]);
+        [$imported] = $format->readquestions(['<?xml version="1.0" encoding="UTF-8"?>' . "\n", "<quiz>$xml</quiz>"]);
         $imported->category = $question->category . ',' . $question->contextid;
         $imported->context = \context::instance_by_id($question->contextid);
         $imported->status = \core_question\local\bank\question_version_status::QUESTION_STATUS_READY;
         $new = \question_bank::get_qtype('annotate')->save_question((object)['category' => $question->category,
             'qtype' => 'annotate', 'createdby' => 2], $imported);
         $this->assertNotEquals($question->id, $new->id);
-        $this->assertEquals(self::essence((int)$question->id), self::essence((int)$new->id));
+        return (int)$new->id;
     }
 
     /**
