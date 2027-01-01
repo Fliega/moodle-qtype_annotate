@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2027-01-01)
+
+- Every template and stylesheet names its copyright holder and licence, as Moodle asks for. Nothing changes in use.
+
 ## 1.0.2 (2027-01-01)
 
 - A highlight is no longer lost when the mouse button is let go beside or below the text.
