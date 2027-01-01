@@ -18,7 +18,7 @@
  * English strings.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -48,11 +48,13 @@ $string['error_importheader'] = 'The first row must name the columns, and one of
 $string['error_importjson'] = 'This is not a valid JSON list of flaws.';
 $string['error_importrows'] = 'The file has too many rows. The limit is {$a}.';
 $string['error_importsize'] = 'The file is too large. The limit is {$a}.';
+$string['error_noreply'] = 'The server did not answer. Everything you typed is still here. Try again in a moment.';
 $string['error_nosource'] = 'Enter the text or code that students will work on.';
 $string['error_notargets'] = 'Mark at least one flaw. Drag across the text below the source, or use quick-tag markup.';
 $string['error_overlap'] = 'Marked ranges must not overlap when students toggle pre-defined parts.';
 $string['error_regex'] = 'This is not a valid regular expression: {$a}';
 $string['error_regrade'] = 'The source text, granularity, number of tags or order of tags has changed, so existing highlights would no longer fit.';
+$string['error_sameplace'] = 'Two flaws cover the same place, so nobody could find both. Remove one of them, or enter the same number for both under "Alternative group".';
 $string['error_sourcelong'] = 'The text is too long. The limit is {$a} characters.';
 $string['error_tagset'] = 'A preset needs a name and at least one tag.';
 $string['error_targetk'] = 'Only {$a} flaws are marked. Enter that number or a smaller one.';

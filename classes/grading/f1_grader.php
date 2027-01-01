@@ -18,7 +18,7 @@
  * Holistic grading by precision and recall.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,7 +33,7 @@ namespace qtype_annotate\grading;
  * Wrong highlights lower the precision, so there is no separate deduction.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -41,7 +41,8 @@ class f1_grader extends base_grader {
     #[\Override]
     public function grade(array $spans, array $highlights): float {
         [$expected, $ignored] = $this->matcher->expected_units($spans, $highlights);
-        $chosen = array_diff_key($this->matcher->highlighted_units($highlights), array_diff_key($ignored, $expected));
+        $units = $this->matcher->highlighted_units($highlights, $spans);
+        $chosen = array_diff_key($units, array_diff_key($ignored, $expected));
         if (!$expected || !$chosen) {
             return !$expected && !$chosen ? 1.0 : 0.0;
         }

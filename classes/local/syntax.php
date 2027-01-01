@@ -18,7 +18,7 @@
  * Small syntax colouring without third-party code.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,7 +33,7 @@ namespace qtype_annotate\local;
  * This is a reading aid, not a parser: it never changes the text or the units.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

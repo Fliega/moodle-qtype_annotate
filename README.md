@@ -54,7 +54,7 @@ suggested mark are the others.
 <br>
 
 All of it works with the keyboard. Tags differ by line pattern as well as colour. Version 1.0.0 was checked with VoiceOver, NVDA, real
-phones and in the Moodle app, where students can answer offline too. This was not repeated for 1.0.1.
+phones and in the Moodle app, where students can answer offline too. This was not repeated for later versions.
 
 </details>
 
@@ -73,18 +73,19 @@ draw. The report covers one quiz at a time, and questions are edited in the brow
 ## Quality
 
 <details>
-<summary>156 unit tests, and two quizzes with 300 students. Version 1.0.1 was not tried in Safari, the app or with screen readers.</summary>
+<summary>178 unit tests, and two quizzes with 300 students. Later versions than 1.0.0 were not tried in Safari, the app or with screen readers.</summary>
 
 <br>
 
-| What | How much (version 1.0.1) |
+| What | How much (version 1.0.2; the rows marked * were measured with 1.0.1) |
 |---|---|
-| Unit tests | 156 tests with 579 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 16 scenarios with 295 steps in Chrome, Moodle 5.3, among them keyboard and accessibility |
-| Trial | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each, with regrading, backup and restore |
-| Update from 1.0.0 | 298 attempts per quiz compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |
-| Outages | server slow, silent or refusing, and session ended, while a question was edited |
-| Security | called as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
+| Unit tests | 178 tests with 655 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 18 scenarios with 330 steps in Chrome on Moodle 4.5 and 5.3, with accessibility checks |
+| JavaScript | 39 tests of the scripts of the page with Node, among them slow, silent and refusing servers |
+| Trial * | 300 students, 12 questions of all grading methods, two quizzes with about 300 attempts each, with regrading, backup and restore |
+| Update from 1.0.0 * | 298 attempts per quiz compared before and after, only damaged answers changed; 50,000 damaged answers repaired in 50 seconds |
+| Outages * | server slow, silent or refusing, and session ended, while a question was edited |
+| Security * | called as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
 
 Also not tested: more than 300 students at the same moment. The [test
 plan](https://github.com/Fliega/moodle-qtype_annotate/blob/main/docs/TEST_PLAN.md) has all cases and measured times.

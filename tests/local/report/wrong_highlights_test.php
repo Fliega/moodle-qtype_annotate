@@ -37,7 +37,7 @@ require_once($CFG->dirroot . '/mod/quiz/locallib.php');
  * Tests for the report of wrong highlights and the downloads of both views.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate\local\report\wrong_highlights
@@ -74,12 +74,13 @@ final class wrong_highlights_test extends \advanced_testcase {
      * Adds a sample question to the quiz.
      *
      * @param string $which Name of the sample.
+     * @param array $overrides Other values.
      */
-    private function add_question(string $which): void {
+    private function add_question(string $which, array $overrides = []): void {
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $context = \context_module::instance($this->quiz->cmid);
         $category = $generator->create_question_category(['contextid' => $context->id]);
-        $question = $generator->create_question('annotate', $which, ['category' => $category->id]);
+        $question = $generator->create_question('annotate', $which, ['category' => $category->id] + $overrides);
         quiz_add_quiz_question($question->id, $this->quiz);
     }
 
@@ -152,6 +153,21 @@ final class wrong_highlights_test extends \advanced_testcase {
         // Reading again starts from zero.
         $reader->read($report);
         $this->assertSame(2, $report->decoys()[0]->hits);
+    }
+
+    /**
+     * Tags may be numbers, as in a list of errors by their number.
+     */
+    public function test_tags_that_are_numbers(): void {
+        global $PAGE;
+        $this->add_question('sql', ['sourcecontent' => 'one [[two::12::1]] three [[four::7::0]]']);
+        $this->attempt('[{"s":0,"e":0,"t":1},{"s":3,"e":3,"t":2}]');
+        [$reader, $report] = $this->read();
+        $page = new wrong_highlights_page($reader, $report);
+        $tables = $page->export_for_template($PAGE->get_renderer('core'))['tables'];
+        $this->assertEquals([['label' => '7', 'count' => 1]], $tables[0]['rows'][0]['tags']);
+        $this->assertEquals([['label' => '12', 'count' => 1]], $tables[1]['rows'][0]['tags']);
+        $this->assertSame(['7 (1)', '12 (1)'], array_column($page->csv()[1], 6));
     }
 
     /**

@@ -18,7 +18,7 @@
  * Tests for the text classes.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -36,7 +36,7 @@ namespace qtype_annotate\local;
  * Tests for splitting, trimming, markup, variants and syntax colours.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate\local\document
@@ -102,6 +102,8 @@ final class document_test extends \basic_testcase {
      */
     public function test_normalise(): void {
         $this->assertSame("a\nb\nc", document::normalise("\u{FEFF}a\r\nb\rc\n\n"));
+        // The colour codes of a terminal cannot be written to XML. The length stays the same, so marks stay in place.
+        $this->assertSame("\t [31mERROR [0m ü", document::normalise("\t\x1B[31mERROR\x1B[0m\x0Cü"));
     }
 
     /**

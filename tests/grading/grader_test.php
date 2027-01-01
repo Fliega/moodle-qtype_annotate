@@ -18,7 +18,7 @@
  * Tests for the grading strategies.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -45,7 +45,7 @@ use qtype_annotate\local\span;
  * Tests for matching and all grading methods.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate\grading\base_grader
@@ -197,6 +197,21 @@ final class grader_test extends \basic_testcase {
         $this->assertEqualsWithDelta(0.4 / 0.9, $this->grade('f1', self::flaws(), [[1, 4, 2]]), 0.000001);
         $this->assertSame(0.0, $this->grade('f1', self::flaws(), []));
         $this->assertSame(0.0, $this->grade('f1', self::flaws(), [[9, 9, 1]]));
+    }
+
+    /**
+     * The overall method forgives a full stop at the end, as the other methods do.
+     */
+    public function test_f1_punctuation(): void {
+        $last = [new span(1, 'target', 9, 9, 1)];
+        $this->assertSame(1.0, $this->grade('f1', $last, [[9, 10, 1]]));
+        $this->assertSame(1.0, $this->grade('f1', [new span(1, 'target', 9, 10, 1)], [[9, 10, 1]]));
+        $strict = ['ignore_punctuation' => false];
+        $this->assertEqualsWithDelta(2 / 3, $this->grade('f1', $last, [[9, 10, 1]], $strict), 0.000001);
+        // A full stop that is the flaw itself counts.
+        $stop = [new span(1, 'target', 10, 10, 1)];
+        $this->assertSame(1.0, $this->grade('f1', $stop, [[10, 10, 1]]));
+        $this->assertEqualsWithDelta(2 / 3, $this->grade('f1', $stop, [[9, 10, 1]]), 0.000001);
     }
 
     /**

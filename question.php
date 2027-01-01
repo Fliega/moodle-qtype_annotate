@@ -18,7 +18,7 @@
  * Question definition class.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -44,7 +44,7 @@ require_once($CFG->dirroot . '/question/type/questionbase.php');
  * An annotate question during an attempt.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -286,7 +286,8 @@ class qtype_annotate_question extends question_graded_automatically {
     #[\Override]
     public function summarise_response(array $response) {
         $parts = array_map(fn(highlight $highlight): string => $this->describe($highlight), $this->highlights($response));
-        return $parts ? implode('; ', $parts) : null;
+        // An emptied answer is an empty text. With null, the history of the attempt shows "Saved: {$a}".
+        return $parts || isset($response['answer']) ? implode('; ', $parts) : null;
     }
 
     /**

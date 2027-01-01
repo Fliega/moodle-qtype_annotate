@@ -19,7 +19,7 @@
  * Shared by the browser and the Moodle app, so it imports only modules of this plugin that import nothing else.
  *
  * @module     qtype_annotate/highlighter
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -309,6 +309,8 @@ export class Highlighter {
      * @param {String} message Announcement.
      */
     travel(from, to, message) {
+        // A correction can still be open. Without this step, its text would be missing after "Redo".
+        this.remember();
         if (!this[from].length) {
             return;
         }
@@ -540,6 +542,8 @@ export class Highlighter {
         if (this.popover.hidden) {
             return;
         }
+        // The browser sends no change event for a field that disappears with the focus in it.
+        this.remember();
         this.popover.hidden = true;
         this.popover.replaceChildren();
         this.active = null;

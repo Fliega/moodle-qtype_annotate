@@ -18,7 +18,7 @@
  * Tests for complete attempts.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -44,7 +44,7 @@ require_once($CFG->dirroot . '/question/type/annotate/tests/helper.php');
  * Walks through attempts with different behaviours and checks what is shown.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_annotate_renderer
@@ -106,6 +106,68 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringContainsString('qtann-is-tag', $this->currentoutput);
         $this->assertStringNotContainsString('qtann-is-partial', $this->currentoutput);
         $this->assertStringNotContainsString('Use a placeholder', $this->currentoutput);
+    }
+
+    /**
+     * With "Right answer" alone, the flaws are shown, but nothing judges the highlights of the student.
+     */
+    public function test_right_answer_without_verdict(): void {
+        $question = \qtype_annotate_test_helper::create('sql');
+        $this->start_attempt_at_question($question, 'deferredfeedback', 4);
+        $this->process_submission(['answer' => '[{"s":7,"e":8,"t":2},{"s":14,"e":14,"t":2}]']);
+        $this->finish();
+        $this->displayoptions->hide_all_feedback();
+        $this->displayoptions->rightanswer = \question_display_options::VISIBLE;
+        $this->render();
+        $this->assertStringContainsString('data-view="compare"', $this->currentoutput);
+        $this->assertStringContainsString('qtann-is-missed', $this->currentoutput);
+        foreach (['right', 'partial', 'wrong', 'decoy'] as $state) {
+            $this->assertStringNotContainsString('qtann-is-' . $state, $this->currentoutput);
+        }
+        $this->assertStringNotContainsString('This deletes every row', $this->currentoutput);
+    }
+
+    /**
+     * The history of an attempt says what was saved, also after everything was removed again.
+     */
+    public function test_history_of_cleared_answer(): void {
+        $this->start_attempt_at_question(\qtype_annotate_test_helper::create('sql'), 'deferredfeedback', 4);
+        $this->process_submission(['answer' => '[{"s":1,"e":1,"t":1}]']);
+        $this->process_submission(['answer' => '']);
+        $this->check_step_count(3);
+        $attempt = $this->get_question_attempt();
+        $actions = array_map([$attempt, 'summarise_action'], iterator_to_array($attempt->get_step_iterator(), false));
+        $this->assertSame('Saved: "name" [Security]', $actions[1]);
+        $this->assertStringNotContainsString('{$a}', $actions[2]);
+        $this->finish();
+        $this->check_current_state(question_state::$gaveup);
+    }
+
+    /**
+     * Two annotate questions on one page keep their fields and elements apart.
+     */
+    public function test_two_questions_on_a_page(): void {
+        $this->quba = \question_engine::make_questions_usage_by_activity('unit_test', \core\context\system::instance());
+        $this->quba->set_preferred_behaviour('deferredfeedback');
+        $slots = [];
+        foreach (['sql', 'contract'] as $sample) {
+            $slots[] = $this->quba->add_question(\qtype_annotate_test_helper::create($sample), 1);
+        }
+        $this->quba->start_all_questions();
+        $pages = array_map(fn(int $slot): string => $this->quba->render_question($slot, $this->displayoptions), $slots);
+        preg_match_all('/ id="([^"]+)"/', implode('', $pages), $ids);
+        $this->assertSame(array_unique($ids[1]), $ids[1]);
+        $this->quba->process_all_actions(time(), [
+            'slots' => implode(',', $slots),
+            $this->quba->get_field_prefix($slots[0]) . ':sequencecheck' => 1,
+            $this->quba->get_field_prefix($slots[1]) . ':sequencecheck' => 1,
+            $this->quba->get_field_prefix($slots[1]) . 'answer' => '[{"s":4,"e":4,"t":1,"f":"by 1 May"}]',
+        ]);
+        $this->assertSame([null, '"soon" [Ambiguity] → by 1 May'], array_map(
+            fn(int $slot): ?string => $this->quba->get_question($slot)
+                ->summarise_response($this->quba->get_question_attempt($slot)->get_last_qt_data()),
+            $slots
+        ));
     }
 
     /**

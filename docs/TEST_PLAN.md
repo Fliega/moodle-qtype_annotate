@@ -48,6 +48,7 @@ course afterwards to remove everything except the people.
 | Unit tests | `vendor/bin/phpunit --testsuite qtype_annotate_testsuite` | no failures, no deprecations |
 | One test | `vendor/bin/phpunit --filter test_clear_wrong` | no failures |
 | Browser tests | `php admin/tool/behat/cli/run.php --tags=@qtype_annotate` | all scenarios pass |
+| JavaScript tests | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node 22.15 or newer | no failure |
 | Style | `moodle-plugin-ci phpcs --max-warnings 0 question/type/annotate` | no output |
 | JavaScript and styles | `npx grunt amd stylelint` in the plugin | no changes in `amd/build` |
 
@@ -81,7 +82,7 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-21 Question 1: right place, wrong tag. Only the share for the place is credited.
 - [ ] TP-22 Question 2 "all or nothing": one flaw found, one missed. 0.
 - [ ] TP-23 Question 3 "find one flaw": one flaw is enough for full marks.
-- [ ] TP-24 Question 4 "overall accuracy": highlight the whole text. 0.33.
+- [ ] TP-24 Question 4 "overall accuracy": highlight the whole text with the tag "Security". 0.35.
 - [ ] TP-25 Question 5 "brush by character": choose a tag first, then paint. Single characters can be marked.
   (automatic)
 - [ ] TP-26 Question 6 "No tags": both flaws and one wrong highlight give full marks, with three wrong ones 0.63.
@@ -91,6 +92,12 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   (automatic)
 - [ ] TP-29 Question 11 "Essay": `p<0.05`, `Müller & Söhne`, `数据` and `<b>warm</b>` appear as they were typed.
 - [ ] TP-30 Question 12 "Long log" with 150 lines: highlighting stays quick, the numbers of the lines fit.
+- [ ] TP-12 Question 1: start a highlight in the last line and let go of the mouse below the question. The highlight is
+  there. (automatic)
+- [ ] TP-36 Question 8 "Corrections": type a correction, press *Undo*, then *Redo* without leaving the field. The typed text
+  is back. (automatic)
+- [ ] TP-37 Two Annotate questions on one page: highlight in both, go to the next page and back. Each question has its own
+  highlights. (automatic)
 - [ ] TP-31 Highlight a range that overlaps an earlier one. The earlier one is cut back, no word is marked twice.
 - [ ] TP-32 Try to add more highlights than the setting *Highlights per response* allows. A note appears and nothing is
   lost.
@@ -107,6 +114,8 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-43 *Manual grading*, question 7: a suggested mark is shown. Enter 0.7 and the comment "p<0.05 is wrong". The
   attempt has the mark and the comment. (automatic)
 - [ ] TP-44 As `...tutor`, *Manual grading* offers only answers of the own group.
+- [ ] TP-45 Remove every highlight, go to the next page and back, hand in. The history shows "Saved:" without a placeholder.
+  (automatic)
 
 ## Authoring, as a teacher
 
@@ -125,6 +134,11 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   be used again.
 - [ ] TP-56 Save without a source text. The form names the field. (automatic)
 - [ ] TP-57 Open the question as `...tutor`. The editing form is refused.
+- [ ] TP-58 Form: mark the same words twice as flaws and save. A message names the problem; with the same "Alternative group"
+  it can be saved. (automatic)
+- [ ] TP-59 Form: double-click *Save preset* and *Delete preset*. One preset is made and one is deleted. (automatic)
+- [ ] TP-72 Put a log line with terminal colours into the source text, export the question as XML and import it. Same text,
+  same flaws. (automatic)
 
 ## Report, regrading and copies
 
@@ -172,7 +186,7 @@ Moodle 5.3, PHP 8.4, PostgreSQL, December 2026, one computer for server, databas
 ## Tracing a problem
 
 - Answers are in the table `question_attempt_step_data`, name `answer`: `s` and `e` are the first and last word, `t` is
-  the number of the tag, `c` the correction. Flaws are in `qtype_annotate_spans`, tags in `qtype_annotate_tags`.
+  the number of the tag, `f` the correction. Flaws are in `qtype_annotate_spans`, tags in `qtype_annotate_tags`.
 - A highlight is at the wrong word: compare the source text of both versions of the question. A regrade needs the same
   text.
 - The report is empty: it counts only the last finished attempt of students, and the link appears after up to five

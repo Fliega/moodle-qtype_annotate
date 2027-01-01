@@ -18,7 +18,7 @@
  * Pairs highlights with the flaws they found.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -36,7 +36,7 @@ use qtype_annotate\local\span;
  * Normalises boundaries, merges fragments and matches greedily, best pairs first.
  *
  * @package    qtype_annotate
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -103,7 +103,7 @@ final class matcher {
      * @return array[] Tag lists by expected unit, and the units of the unused alternatives.
      */
     public function expected_units(array $spans, array $highlights): array {
-        $chosen = $this->highlighted_units($highlights);
+        $chosen = $this->highlighted_units($highlights, $spans);
         $best = [];
         foreach ($this->trim_spans($spans) as $span) {
             if (!$span->is_target()) {
@@ -131,18 +131,16 @@ final class matcher {
     }
 
     /**
-     * Units covered by the highlights.
+     * Units covered by the highlights, without the punctuation at their end that match() forgives as well.
      *
      * @param highlight[] $highlights Highlights.
+     * @param span[] $spans Flaws and decoys.
      * @return int[] Tag by unit.
      */
-    public function highlighted_units(array $highlights): array {
+    public function highlighted_units(array $highlights, array $spans): array {
         $units = [];
-        foreach ($highlights as $highlight) {
-            $range = $this->document->trim($highlight->start, $highlight->end);
-            foreach ($range ? $this->solid_units($range[0], $range[1]) : [] as $unit) {
-                $units[$unit] = $highlight->tag;
-            }
+        foreach ($this->trim_highlights($highlights, $this->trim_spans($spans)) as ['range' => $range, 'tag' => $tag]) {
+            $units += array_fill_keys($this->solid_units($range[0], $range[1]), $tag);
         }
         return $units;
     }
