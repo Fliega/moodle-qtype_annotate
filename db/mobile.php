@@ -41,7 +41,7 @@ $addons = [
                 ],
                 'styles' => [
                     'url' => $CFG->wwwroot . '/question/type/annotate/styles.css',
-                    'version' => 2027010100,
+                    'version' => 2027010101,
                 ],
             ],
         ],
